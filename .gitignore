@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.neo
+*.zip
+*.adf
+*.mp4
+/tmp/
+/target/
+*.o
+*.rlib
