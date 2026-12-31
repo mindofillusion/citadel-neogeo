@@ -1,0 +1,18 @@
+{
+  "corridor_refreshes": [
+    285,
+    280
+  ],
+  "compared_steps": 349,
+  "different_views": 8,
+  "native_refreshes": 900,
+  "film_frames": 2391,
+  "hold": [
+    12265,
+    1130
+  ],
+  "level9_steps": 75,
+  "level9_different": 7,
+  "different_pixels_at_12265": 6762,
+  "different_pixels_at_1130": 46
+}

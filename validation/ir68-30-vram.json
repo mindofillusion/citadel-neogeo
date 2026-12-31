@@ -1,0 +1,40 @@
+[
+  {
+    "sites": 228,
+    "fonctions": {
+      "_ZN8ir68_fps7upright6scaled17hb70360981f006971E": 5,
+      "_ZN8ir68_fps7upright7trimmed17hb7d2e38202835ef9E": 5,
+      "_ZN8ir68demo8aperture5layer17hc891b927f19a46deE": 4,
+      "_ZN8ir68demo8aperture5paint17h8b6607b812b00b2cE": 1,
+      "_ZN8ir68demo7display7present17h963659eb0e05fe01E": 18,
+      "_ZN8ir68demo7display4page17h1c66da9227342d6eE": 1,
+      "_ZN8ir68demo7display4text17hcc8d222052e8b797E": 1,
+      "_ZN8ir68demo7display3num17hdd2c43ebb942eba7E": 1,
+      "_ZN8ir68demo7display5walls17haa6a41caa8c3810fE": 43,
+      "_ZN8ir68demo7display3aim17he8c5d1e18ca787fbE": 5,
+      "_ZN8ir68demo7display3hud17ha7f3ba5b4cd25ea7E": 5,
+      "_ZN8ir68demo7display5board17hc9440060762876a2E": 1,
+      "_ZN8ir68demo7display3pan17h42c502674577c3d4E": 2,
+      "_ZN8ir68demo7display6survey17h79f9ade947d29abcE": 1,
+      "_ZN8ir68demo7display7arsenal17h3ad60a0d43dc4eb2E": 2,
+      "_ZN8ir68demo7display8finished17h823c6f8303708c0cE": 7,
+      "_ZN8ir68demo7display7symbols17h4e596e5c84256cb7E": 1,
+      "_ZN8ir68demo7display4keys17h2959de7740cf013eE": 2,
+      "_ZN8ir68demo7display13resume_screen17ha99878917782aa9aE": 1,
+      "_ZN8ir68demo7objects13draw_standard17h615f9371dcb71ae7E": 9,
+      "ir68_fps_wall64": 89,
+      "ir68_fps_ground140": 14,
+      "_ZN8ir68demo9ground14010attributes17h8972a49d0b8dcc15E": 4,
+      "ir68_init": 4,
+      "ir68_frame": 2
+    },
+    "risques": []
+  },
+  {
+    "sites": 2,
+    "fonctions": {
+      ".data+0x400": 2
+    },
+    "risques": []
+  }
+]

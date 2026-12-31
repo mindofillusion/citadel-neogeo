@@ -15,47 +15,28 @@ unsafe fn gather(s: &Race, p: &mut Pool) -> usize {
     type Work = sprites::Scratch<134>;
     const _: () = assert!(core::mem::size_of::<Work>() <= 2144);
     let work = &mut *(0x10d200 as *mut Work);
-    let mut count = 0usize;
-    let mut it = 0;
-    // Les six positions supplémentaires sont réservées aux tirs après la liste.
-    let stop = if s.flying == 0 {
-        list.len()
-    } else {
-        list.len() + 6
-    };
-    while it < stop {
-        let cur = it;
-        it += 1;
-        let (k, v, col, ox, oy, shot) = if cur >= list.len() {
-            let b = s.bolts.get_unchecked(cur - list.len());
-            if b.life == 0 {
-                continue;
-            }
-            let sprite = 64 + ((b.kind as u16 & 127) - 4) * 2 + (s.tick & 1);
-            (index(b.x, b.y) as u16, 0, 0, b.x, b.y, sprite)
-        } else {
-            let k = *list.get_unchecked(cur);
-            let z = MAP + k as usize * 8;
-            let v = word(z + 6);
-            let col = byte(z + 5) & 31;
-            if v & 0x1fff == 0 && col == 0 {
-                continue;
-            }
-            let enemy = v & 255;
-            let (ox, oy) = if enemy != 0 {
-                let a = LEVEL + 40 + enemy as usize * 16;
-                (word(a + 4) >> 2, word(a + 6) >> 2)
-            } else {
-                (((k & 63) << 8) + 128, ((k >> 6) << 8) + 128)
-            };
-            (k, v, col, ox, oy, 0)
+    let mut count = work.gather_cells(list,(view.eye.x,view.eye.y),|k| {
+        let z=MAP+k as usize*8;
+        let v=word(z+6);
+        let col=(byte(z+5)&31) as u16;
+        if v&0x1fff==0 && col==0 {return None}
+        let enemy=v&255;
+        let pos=if enemy==0 {sprites::cell_center(k)} else {
+            let a=LEVEL+40+enemy as usize*16;
+            (word(a+4)>>2,word(a+6)>>2)
         };
-        *work.input.get_unchecked_mut(count) = [
-            (ox as i16).wrapping_sub(view.eye.x as i16),
-            (oy as i16).wrapping_sub(view.eye.y as i16),
-        ];
-        *work.info.get_unchecked_mut(count) = [k, v, if shot != 0 { shot } else { col as u16 }];
-        count += 1;
+        Some((pos,v,col))
+    });
+    // 128 cases au maximum, puis les six projectiles dans leur ordre initial.
+    if s.flying!=0 {
+        for b in &s.bolts {
+            if b.life==0 {continue}
+            let sprite=64+((b.kind as u16&127)-4)*2+(s.tick&1);
+            *work.input.get_unchecked_mut(count)=[
+                b.x.wrapping_sub(view.eye.x) as i16,b.y.wrapping_sub(view.eye.y) as i16];
+            *work.info.get_unchecked_mut(count)=[index(b.x,b.y) as u16,0,sprite];
+            count+=1;
+        }
     }
     let n = nearest::ir68_fps_nearest(&work.input, &mut p.rank, &mut work.xs, count as u16, c, sn)
         as usize;
@@ -115,6 +96,11 @@ static SMALL: [ir68_fps::billboard::Frame; 129] =
     ir68_fps::billboard::atlas(&ir68_fps::lookup::SIZES);
 static NEAR: [ir68_fps::billboard::Frame; 353] = ir68_fps::billboard::atlas(&banks::LARGE);
 static BOLTS: [ir68_fps::lookup::Frame; 33] = ir68_fps::lookup::atlas(&[8, 12, 16, 20, 24, 28, 32]);
+#[inline(always)]
+fn variant(theme:u16,id:u16)->u8 {
+    static TRIM:[u8;32]=*include_bytes!("../../tmp/ir68_fps/trim.bin");
+    TRIM[banks::pose((theme&7) as usize,id as usize)]
+}
 #[inline(never)]
 unsafe fn draw_one(s: &Race, id: u16, x: i16, top: i16, size: i16, z: u16, slot: u16) -> u16 {
     let limit = 85 + s.rear;
@@ -124,7 +110,20 @@ unsafe fn draw_one(s: &Race, id: u16, x: i16, top: i16, size: i16, z: u16, slot:
     if (44..64).contains(&id) && size>80 {
         let mut height=size.min(255) as u16;
         let compact=matches!(id,44|45|54|55);
-        if compact {height=ir68_fps::upright::fit_walk(x,height,slot-limit);}
+        if compact {
+            if slot-limit==5 && (161..=176).contains(&height) {
+                let key=variant(s.theme as u16,id);
+                if key!=0 {
+                    let base=banks::trimmed(key as usize);
+                    let y=112-(height>>1) as i16;
+                    if let Some(next)=ir68_fps::upright::trimmed(x,z,height,&*(HITS as *const [Hit;64]),slot,limit,
+                        |n,i,left,zoom|display::actor(n,base+((i as usize)<<4),80+id,left,y,zoom)) {
+                        return next
+                    }
+                }
+            }
+            height=ir68_fps::upright::walk_height(x,height,slot-limit);
+        }
         let Some(plan)=ir68_fps::upright::layout(height,compact) else {return slot};
         let n=plan.count;
         let base=if n==8 {banks::actor(s.theme as usize,id as usize)}
@@ -289,7 +288,10 @@ pub unsafe fn draw(s: &mut Race) {
             if x >= -32 && x < 352 {
                 priority = p.rank.get_unchecked(i).depth();
                 let size=2*(112-(*p.xy.get_unchecked(i) as i16));
-                if size>96 && matches!(id,44|45|54|55) {reserve=6;}
+                if size>96 && matches!(id,44|45|54|55) {
+                    reserve=ir68_fps::upright::walk_budget(x,size as u16,
+                        (161..=176).contains(&size) && variant(s.theme as u16,id)!=0);
+                }
                 break;
             }
         }
@@ -328,18 +330,6 @@ pub unsafe fn draw(s: &mut Race) {
             let cap = ir68_fps::upright::fit_height(size,head-(85+s.rear),reserve);
             if cap <= 0 || (id < 5 && size >= 136 && z < 152) {
                 continue;
-            }
-            if id < 5 {
-                if let Some(zoom)=sprites::six_strip_zoom(size,head-(85+s.rear),reserve) {
-                    let shape=Shape {
-                        tile:banks::pressure(s.theme as usize,id as usize),
-                        width:96,rows:16,height:(zoom&255) as i16+1,
-                    };
-                    slot=sprites::draw(shape,x,top,size,z,head,85+s.rear,
-                        &*(HITS as *const [Hit;64]),
-                        |n,tile,left,y,_|display::front_zoom(n,tile,80+id,left,y,zoom)).min(96);
-                    continue;
-                }
             }
             slot = draw_one(s, id, x, top+((size-cap)>>1), cap, z, head).min(96);
         } else {

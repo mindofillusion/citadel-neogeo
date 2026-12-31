@@ -1,0 +1,88 @@
+5580 small + 400 close views checked. Previous atlas compared: False
+19 trimmed poses, 5120 extreme tiles and both orientations verified
+extreme references in central half 11965
+4096 contact tiles verified in both directions 26653 references
+96 compact walk frames and cartridge C data verified
+262144 groups, two centered modes and 160 scaled actor frames verified
+150047 of 199065 nonuniform groups retain both original neighbours
+All 262144 previous tiles checked, 3240 groups upgraded
+test result: ok. 38 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Ran 7 tests in 0.001s
+OK
+Ran 8 tests in 3.147s
+OK
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Ran 3 tests in 0.265s
+OK
+test result: ok. 368 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 124 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Ran 6 tests in 0.000s
+OK
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Ran 24 tests in 0.087s
+OK
+OK camera 320 x 224, mouvements et plan proche
+OK transform_xyz, tables, code, repli et relocations
+Ran 8 tests in 0.001s
+OK
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Ran 4 tests in 0.058s
+OK
+Ran 5 tests in 0.013s
+OK
+Ran 8 tests in 0.001s
+OK
+Ran 4 tests in 0.000s
+OK
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Ran 13 tests in 0.527s
+OK
+Thu Dec 31 20:02:37 CET 2026
+VERIFIED
+........
+----------------------------------------------------------------------
+Ran 8 tests in 0.001s
+
+OK
+1700 refreshes, peak 96 active sprites, foreground used 48
+339 complete back pages {0: 608, 1: 16763, 2: 1781, 3: 2494, 4: 33, 5: 17}
+48 views, continuous actor and impact checked
+phase boundary 9 1555 470 465 complete 465
+phase boundary 9 1764 460 465 complete 460
+phase boundary 9 2219 490 485 complete 485
+phase boundary 9 2366 480 485 complete 480
+phase boundary 9 2397 480 475 complete 475
+phase boundary 9 2481 475 470 complete 470
+phase boundary 9 2519 470 465 complete 465
+phase boundary 9 2655 465 460 complete 460
+phase boundary 9 2700 455 460 complete 455
+phase boundary 9 3073 450 445 complete 445
+phase boundary 9 3269 445 440 complete 440
+phase boundary 9 3398 435 440 complete 435
+phase boundary 17 2405 310 325 complete 310
+phase boundary 17 2639 285 290 complete 285
+version;poses;level;span;changes;rgb_fps;windows;slow_ticks;slow_rgb;moving;slow_moving;min_moving;first_worst;min_ticks;max_gap
+29;3701;9;9307;3618;23.0078;9248;211;748;8556;211;20;6616;20;10
+30;3701;9;9292;3618;23.0449;9233;150;690;8541;150;20;6618;20;10
+29;25744;17;64396;25676;23.5985;64337;19;74;64282;22;20;7281;20;10
+30;25744;17;64365;25676;23.6099;64306;0;55;64251;2;20;7275;22;10
+
+{'corridor_refreshes': [285, 280], 'compared_steps': 349, 'different_views': 8, 'native_refreshes': 900, 'film_frames': 2391, 'hold': [12265, 1130], 'level9_steps': 75, 'level9_different': 7, 'different_pixels_at_12265': 6762, 'different_pixels_at_1130': 46}
+stream|codec_name=h264|width=1280|height=608|avg_frame_rate=15625/264|duration=40.398336|nb_frames=2391
+stream|codec_name=aac|avg_frame_rate=0/0|duration=40.398000|nb_frames=1895
+VIDEO_OK
+AES/MVS L9: display.frames.csv + end09.rgb identical
+wolfbase aes ok
+wolfbase mvs ok
+wolfbase ion ok
+wolf30 aes ok
+wolf30 mvs ok
+wolf30 ion ok
+11 identical before/after pairs
+only cfg(test) differs upright.rs
+ir68_fps 69 files checked
+ir68_codegen 246 files checked

@@ -34,18 +34,15 @@ pub fn actor(theme: usize,id:usize)->usize {
 /// 32 poses mobiles, trois largeurs. Les numéros restent dans C2.
 #[inline(always)]
 pub fn walking(theme: usize,id:usize,n:usize)->usize {
-    let pose = (theme<<2) | (((id-44)>>2)&2) | (id&1);
+    let pose = pose(theme,id);
     131072 + pose*240 + match n {4=>0,5=>64,6=>144,_=>return actor(theme,id)}
 }
 const _: () = assert!(131072+32*240 <= 139264);
 
-/// 40 images de 96 tuiles dans C5 autour de la banque des projectiles.
-pub const fn pressure(t: usize, id: usize) -> usize {
-    let pose = 5*t + id;
-    if pose < 24 { 355072 + pose*96 } else { 358912 + (pose-24)*96 }
+pub const fn pose(theme:usize,id:usize)->usize {
+    (theme<<2) | (((id-44)>>2)&2) | (id&1)
 }
-const _: () = {
-    assert!(pressure(4,3)+96 == SHOTS);
-    assert!(pressure(4,4) == SHOTS+48*32);
-    assert!(pressure(7,4)+96 == PLAN_BASE);
-};
+pub const fn trimmed(index:usize)->usize {
+    SHOTS+48*32+(index-1)*80
+}
+const _: () = assert!(352256+5120==SHOTS && trimmed(19)+80<=PLAN_BASE);

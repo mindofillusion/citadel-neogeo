@@ -4,12 +4,19 @@ set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 kit=$(realpath "${IR68_KIT:?Set IR68_KIT to the installed Linux toolchain}")
 ir=$(realpath "${IR68_REPO:?Set IR68_REPO to the IR68 source checkout}")
-version=${1:-29}
-case "$version" in 18|19|20|21|22|23|24|25|26|27|28|29) ;; *) echo "Use 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28 or 29" >&2; exit 2 ;; esac
+version=${1:-30}
+case "$version" in 18|19|20|21|22|23|24|25|26|27|28|29|30) ;; *) echo "Use 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29 or 30" >&2; exit 2 ;; esac
 expected=73d962b97e67491394afe46ae8df6d2de7923fad
 if [[ $version = 22 ]]; then expected=50455cbe94fa46542c88838ec4ae47b7ed9fb3fc; fi
 if [[ $version -ge 23 ]]; then expected=3e0e78d5a3563fae05b59db1b59747dff1e58b01; fi
-if [[ $version = 29 ]]; then
+if [[ $version = 30 ]]; then
+    expected=0e6357927cdfa776d0b7a0b8d2172d2e961ebb8c
+    if [[ -f "$ir" ]]; then
+        [[ $(sha256sum "$ir" | cut -d' ' -f1) = 6c915e61d4351aade7fbfa648383f1ea76fdc7647e8d1ad3ef9d9815f20c9122 ]] || { echo "Invalid IR68 30 archive" >&2; exit 1; }
+    else
+        [[ $(git -C "$ir" rev-parse HEAD) = "$expected" ]] || { echo "IR68 $expected required" >&2; exit 1; }
+    fi
+elif [[ $version = 29 ]]; then
     expected=a6a9507e6652d679747424bd2e587f650468f7ee
     if [[ -f "$ir" ]]; then
         [[ $(sha256sum "$ir" | cut -d' ' -f1) = 7ce0d7570d49146bf87eeaae738f4fa9212206a9daaba386110f72ab9c48d03a ]] || { echo "Invalid IR68 29 archive" >&2; exit 1; }
@@ -63,6 +70,9 @@ if [[ $version -ge 26 ]]; then
     cp -R "$root/port/"{citadel,ionrift8} port/
 else
     cp -R "$root/port/." port/
+fi
+if [[ $version -le 29 ]];then
+    cp -R "$root/reference/29/citadel/." port/citadel/
 fi
 if [[ $version -le 28 ]];then
     cp -R "$root/reference/28/citadel/." port/citadel/

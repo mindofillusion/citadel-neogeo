@@ -777,12 +777,3 @@ pub fn resume_screen(s: &Race) {
         text(7, 25, 2, b"B MAP        START RESUME");
     }
 }
-
-#[inline(always)]
-pub unsafe fn front_zoom(slot:u16,tile:usize,pal:u16,x:i16,y:i16,zoom:u16) {
-    if slot==96 {
-        foreground().zoomed(pages().back(),tile,pal,x,y,16,zoom,|a|reg(A,a),|v|reg(D,v));
-    } else {
-        actor(slot,tile,pal,x,y,zoom);
-    }
-}

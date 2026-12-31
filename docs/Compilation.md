@@ -1,3 +1,34 @@
+# Reproduire Citadel 30
+
+[Résultats](Tests-30.md) · [API](IR68-30.md)
+
+Utiliser le kit Linux de l’atelier décrit ci-dessous. Sur GitHub, utiliser la révision C30-0e63579 du jeu. Récupérer [IR68-30.bundle](https://github.com/mindofillusion/citadel-neogeo/releases/download/C30-0e63579/IR68-30.bundle) et lancer `git clone -b citadel-30 IR68-30.bundle ir68` à côté du dépôt du jeu. Seuls les dossiers citadel et ionrift8 du jeu sont placés sur le socle commun en 30. Le script préserve les reconstructions 18 à 29 avec leurs propres références.
+
+Depuis le dépôt du jeu, exécuter les commandes en série. L’utilitaire light26.py s’applique aussi à la 30. Il fixe l’affinité à un seul processeur logique, réduit les priorités CPU et disque et limite les tâches de compilation.
+
+```bash
+export IR68_KIT=/srv/ir68/atelier
+export IR68_REPO=$(realpath ../ir68)
+export PATH="$IR68_KIT/tmp/ir68-as/usr/bin:$IR68_KIT/tmp/pd-m31-bd29/pasmo/usr/bin:$PATH"
+lot=$(realpath ..)
+other=$(realpath ../..)
+tools=$(realpath tools)
+python3 tools/light26.py bash tools/build.sh 30 | tee /tmp/build30.log
+build=$(sed -n 's/^Build directory: //p' /tmp/build30.log | head -1)
+test -s "$build/Citadel-30-IR68.neo"
+python3 tools/light26.py bash tools/regression.sh "$build"
+python3 tools/light26.py bash tools/cross30.sh \
+    "$other/Publication-Wolf3D-NeoGeo-P49/jeu" \
+    "$other/Publication-Ion-Rift-08/ion-rift-neogeo"
+mkdir "$build/comparison"
+(cd "$build" && python3 "$tools/light26.py" bash "$tools/capture30.sh" \
+    "$other/Publication-Citadel-25" "$other/Publication-Citadel-29" "$build/comparison")
+```
+
+Pour la seule compilation, IR68_REPO accepte aussi le chemin absolu de [ir68-30.tar](https://github.com/mindofillusion/citadel-neogeo/releases/download/C30-0e63579/ir68-30.tar). Les empreintes de l'archive et de la ROM sont contrôlées dans le script. Le TNR croisé nécessite l'historique Git et les deux projets de référence de l'atelier.
+
+Le banc vidéo attend un dossier contenant [Citadel-Replay.zip](https://github.com/mindofillusion/citadel-neogeo/releases/download/C19-73d962b/Citadel-Replay.zip), un autre avec la ROM 29 et un dossier de sortie vide. Adapter les trois arguments de capture30.sh à l'installation. Utiliser ses propres BIOS AES et MVS. Garder les assertions Python actives. Les traces du film et du banc sont distinctes de la validation de campagne complète.
+
 # Reproduire Citadel 29
 
 [Résultats](Tests-29.md) · [API](IR68-29.md)

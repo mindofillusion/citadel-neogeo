@@ -88,6 +88,8 @@ fn tile(c: &mut [u8], k: usize, a: [u8; 256]) {
 fn art() {
     let mut c = vec![0u8; 64 * 1024 * 1024];
     let mut wall_pixels=vec![0u8;8*32*64*64];
+    let mut trim=[0u8;32];
+    let mut used=0;
     let mut walking=vec![0u8;32*240*128];
     let mut enemies=vec![0u8;8*20*128*128];
     let mut s = include_bytes!("../ionrift8/font.bin").to_vec();
@@ -379,6 +381,20 @@ fn art() {
             let map = palette(&img, &p, &mut pr[(80 + id) * 16..], 256, true);
             if id>=44 {
                 if matches!(id,44|45|54|55) {
+                    // Exclusivement les marges transparentes après indexation.
+                    if used<19 && img.chunks_exact(32).all(|row|
+                        [0,1,31].iter().all(|&x|map[row[x] as usize]==0)) {
+                        used+=1;
+                        trim[banks::pose(t,id)]=used as u8;
+                        for i in 0..80 {
+                            let pix=std::array::from_fn(|k| {
+                                let (x,y)=(i/16*16+k%16,i%16*16+k/16);
+                                let u=2+(2*x+1)*29/160;
+                                if y==255 {0} else {map[img[(y/4)*32+u] as usize]}
+                            });
+                            tile(&mut c,banks::trimmed(used)+i,pix);
+                        }
+                    }
                     for n in 4..=6 {
                         let base=banks::walking(t,id,n)-131072;
                         for strip in 0..n {
@@ -405,17 +421,6 @@ fn art() {
                         });
                         tile(&mut enemies,(t*20+id-44)*128+strip*16+row,pix);
                     }
-                }
-            }
-            if id < 5 {
-                let base=banks::pressure(t,id);
-                for i in 0..96 {
-                    let pix=std::array::from_fn(|k| {
-                        let (x,y)=(i/16*16+k%16,i%16*16+k/16);
-                        ir68_fps::billboard::six_strip_texel(x,y,h)
-                            .map_or(0,|at|map[img[at] as usize])
-                    });
-                    tile(&mut c,base+i,pix);
                 }
             }
             let shared = t > 0 && (24..44).contains(&id);
@@ -602,6 +607,7 @@ fn art() {
     assert_eq!(c.len(),64*1024*1024);
     fs::write("raw_planes.bin",raw).unwrap();
     fs::write("wall_pixels.bin",wall_pixels).unwrap();
+    fs::write("trim.bin",trim).unwrap();
     fs::write("wall2.bin",walking).unwrap();
     fs::write("actor_zoom.bin",enemies).unwrap();
     fs::write("raw_c.bin",c).unwrap();
