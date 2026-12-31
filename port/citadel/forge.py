@@ -93,6 +93,9 @@ def build(raw,src,out,pal=None):
                         p=p.reshape(16,16,256)[:8,:8,:].reshape(64,256)
                     k=(first[slot]+j*len(p))*128
                     atlas[k:k+len(p)*128]=encode(p).tobytes()
+    extreme=Path("extreme.bin").read_bytes()
+    assert len(extreme)==2816*128 and not any(atlas[352256*128:355072*128])
+    atlas[352256*128:355072*128]=extreme
     close=Path('wall_zoom.bin').read_bytes()
     assert len(close)==4096*128 and not any(atlas[520192*128:])
     atlas[520192*128:]=close

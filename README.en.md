@@ -1,3 +1,17 @@
+# Citadel 29 · Neo Geo AES / MVS
+
+**[Download the ROM](https://github.com/mindofillusion/citadel-neogeo/releases/download/C29-a6a9507/Citadel-29-IR68.neo)** · [28 vs 29 video](https://github.com/mindofillusion/citadel-neogeo/releases/download/C29-a6a9507/Citadel-28-29.mp4) · [Controls](Playing.md) · [Français](README.md)
+
+An independent Rust and IR68 conversion of *Cytadela / Citadel*, developed by Virtual Design for Commodore Amiga in 1995 and published by Arrakis Software and Black Legend. [Original credits and license](NOTICE.md).
+
+Version 29 improves foreground scaling, selected close wall details and sprite transfers. Geo-Lith AES at 12 MHz averaged 23.01 fps in level 9 and 23.60 fps in level 17. Brief dips remain. This release was tested on those two routes. Full campaign and physical hardware testing remain outstanding.
+
+![Citadel 28 / Citadel 29](docs/images/citadel29.png)
+
+[TNR](docs/Tests-29.md) · [API Rust](docs/IR68-29.md) · [Compilation](docs/Compilation.md)
+
+---
+
 # Citadel 28 · Neo Geo AES and MVS
 
 This build reserves one foreground strip, adds selected close wall details and shares the starting cell mark across rays. [Results and limitations](docs/Tests-28.md) · [IR68 API](docs/IR68-28.md) · [Build guide](docs/Compilation.md)

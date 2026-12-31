@@ -1,3 +1,17 @@
+# Citadel 29 · Neo Geo AES / MVS
+
+**[Télécharger la ROM](https://github.com/mindofillusion/citadel-neogeo/releases/download/C29-a6a9507/Citadel-29-IR68.neo)** · [Vidéo 28 et 29](https://github.com/mindofillusion/citadel-neogeo/releases/download/C29-a6a9507/Citadel-28-29.mp4) · [Commandes](Jouer.md) · [English](README.en.md)
+
+Conversion indépendante en Rust avec IR68 de *Cytadela / Citadel*, développé par Virtual Design sur Commodore Amiga en 1995 et édité par Arrakis Software et Black Legend. [Générique et licence](NOTICE.md).
+
+Le premier plan conserve davantage de hauteur quand un garde occupe six bandes. Certaines textures gagnent en détail de très près. Sous Geo-Lith AES à 12 MHz, les niveaux 9 et 17 atteignent respectivement 23,01 et 23,60 i/s de moyenne. Les ralentissements ponctuels persistent. La campagne complète et le matériel réel restent à valider pour cette version.
+
+![Citadel 28 / Citadel 29](docs/images/citadel29.png)
+
+[TNR](docs/Tests-29.md) · [API Rust](docs/IR68-29.md) · [Compilation](docs/Compilation.md)
+
+---
+
 # Citadel 28 · Neo Geo AES et MVS
 
 [Mesures et limites](docs/Tests-28.md) · [API Rust](docs/IR68-28.md) · [Compilation](docs/Compilation.md) · [Commandes](Jouer.md) · [Crédits](NOTICE.md)

@@ -1,7 +1,7 @@
 //! Direction d'une vue, du relevé de caméra à la page complète.
 use super::*;
 use ir68_fps::{
-    attributes::Column, candidates::Candidates, intersections::RayCache, publication::Publication,
+    attributes::RunCache as Column, candidates::Candidates, intersections::RayCache, publication::Publication,
     view::Pose, WorldView,
 };
 use ir68_fps::{

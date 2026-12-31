@@ -128,13 +128,13 @@ pub unsafe fn strip(slot: u16, tile: usize, pal: u16, x: i16, y: i16, h: u16) {
         return
     }
     let cached=renderer::strip(slot,pages().back());
-    ir68_fps::sprites::column::<85>(pages(),cached,slot,tile,pal,x,y,h,
+    ir68_fps::sprites::cached_column::<85>(pages(),cached,slot,tile,pal,x,y,h,0xfff,
         |v|reg(A,v),|v|reg(D,v),|v|reg(0x3c0004,v));
 }
 #[inline(always)]
 pub unsafe fn actor(slot:u16,tile:usize,pal:u16,x:i16,y:i16,zoom:u16) {
     let cached=renderer::strip(slot,pages().back());
-    ir68_fps::sprites::scaled_column::<85>(pages(),cached,slot,tile,pal,x,y,16,zoom,
+    ir68_fps::sprites::cached_column::<85>(pages(),cached,slot,tile,pal,x,y,16,zoom,
         |v|reg(A,v),|v|reg(D,v),|v|reg(0x3c0004,v));
 }
 // Une seule évaluation UV pour deux tuiles en miroir vertical.
@@ -203,7 +203,7 @@ pub unsafe fn walls(s: &mut Race) {
     let key = ir68_fps::world::pose(s.x, s.y, s.angle, s.theme) | ((s.rear as u32) << 27);
 
     let near = ir68_fps::world::FOCAL as u32;
-    let flags=wall64::incidence(s.angle)|wall64::CONTACT;
+    let flags=wall64::incidence(s.angle)|wall64::CONTACT|wall64::EXTREME;
     let centers=CENTERS.0.as_ptr().cast::<u16>();
     let destination = (((wall_bank(s.theme)|flags) as u32) << 16) | (first + back) as u32;
     let thresholds = (near << 16) | 1050;
@@ -775,5 +775,14 @@ pub fn resume_screen(s: &Race) {
         text(4, 18, 6, b" RESTORES THE START OF THE LEVEL ");
         text(4, 20, 1, b" PRESS C ON THE TITLE SCREEN ");
         text(7, 25, 2, b"B MAP        START RESUME");
+    }
+}
+
+#[inline(always)]
+pub unsafe fn front_zoom(slot:u16,tile:usize,pal:u16,x:i16,y:i16,zoom:u16) {
+    if slot==96 {
+        foreground().zoomed(pages().back(),tile,pal,x,y,16,zoom,|a|reg(A,a),|v|reg(D,v));
+    } else {
+        actor(slot,tile,pal,x,y,zoom);
     }
 }

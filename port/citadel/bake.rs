@@ -407,6 +407,17 @@ fn art() {
                     }
                 }
             }
+            if id < 5 {
+                let base=banks::pressure(t,id);
+                for i in 0..96 {
+                    let pix=std::array::from_fn(|k| {
+                        let (x,y)=(i/16*16+k%16,i%16*16+k/16);
+                        ir68_fps::billboard::six_strip_texel(x,y,h)
+                            .map_or(0,|at|map[img[at] as usize])
+                    });
+                    tile(&mut c,base+i,pix);
+                }
+            }
             let shared = t > 0 && (24..44).contains(&id);
             for large in [false,true] {
                 if large && id>=5 { continue }

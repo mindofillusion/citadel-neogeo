@@ -1,0 +1,14 @@
+{
+  "compared_steps": 349,
+  "different_views": 5,
+  "native_refreshes": 900,
+  "film_frames": 2036,
+  "hold": [
+    12265,
+    1120
+  ],
+  "level9_steps": 75,
+  "level9_different": 9,
+  "different_pixels_at_12265": 6728,
+  "different_pixels_at_1120": 308
+}

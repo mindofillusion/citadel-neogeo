@@ -329,6 +329,18 @@ pub unsafe fn draw(s: &mut Race) {
             if cap <= 0 || (id < 5 && size >= 136 && z < 152) {
                 continue;
             }
+            if id < 5 {
+                if let Some(zoom)=sprites::six_strip_zoom(size,head-(85+s.rear),reserve) {
+                    let shape=Shape {
+                        tile:banks::pressure(s.theme as usize,id as usize),
+                        width:96,rows:16,height:(zoom&255) as i16+1,
+                    };
+                    slot=sprites::draw(shape,x,top,size,z,head,85+s.rear,
+                        &*(HITS as *const [Hit;64]),
+                        |n,tile,left,y,_|display::front_zoom(n,tile,80+id,left,y,zoom)).min(96);
+                    continue;
+                }
+            }
             slot = draw_one(s, id, x, top+((size-cap)>>1), cap, z, head).min(96);
         } else {
             slot = draw_one(s, id, x, top, size, z, slot);
