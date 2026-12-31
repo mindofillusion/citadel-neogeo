@@ -8,7 +8,7 @@ from qualify import read
 
 def compare(capture, output):
     root = Path(__file__).resolve().parents[1]
-    ref = read(root/'validation/ir68-22-aes.csv')
+    ref = read(root/'validation/ir68-23-aes.csv')
     end = root/'port/citadel/projected-ends.sha256'
     hashes = {name: sha for sha,name in (r.split() for r in end.read_text().splitlines())}
     assert len(hashes)==21

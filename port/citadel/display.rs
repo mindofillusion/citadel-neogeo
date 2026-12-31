@@ -49,46 +49,20 @@ pub fn hide() {
 }
 #[inline(always)]
 fn cell(x: u16, y: u16, t: u16) {
-    reg(A, 0x7002 + (x << 5) + y);
+    reg(A, ir68_fps::fix::at(x,y));
     reg(D, t);
 }
 #[inline(never)]
 pub fn page(start: u16, p: u16) {
-    let mut x = 0;
-    while x < 40 {
-        reg(A, 0x7002 + (x << 5));
-        let mut j = 0;
-        while j < 28 {
-            reg(
-                D,
-                if start == 0 {
-                    0
-                } else {
-                    (p << 12) + start + x * 28 + j
-                },
-            );
-            j += 1;
-        }
-        x += 1;
-    }
+    ir68_fps::fix::page(start,p,|v|reg(A,v),|v|reg(D,v));
 }
 #[inline(never)]
-pub fn text(x: u16, y: u16, p: u16, txt: &[u8]) {
-    let mut i = 0;
-    while i < txt.len() {
-        cell(x + i as u16, y, (p << 12) + txt[i] as u16);
-        i += 1;
-    }
+pub fn text(x:u16,y:u16,p:u16,txt:&[u8]){
+    ir68_fps::fix::text(x,y,p,txt,cell);
 }
 #[inline(never)]
-pub fn num(x: u16, y: u16, p: u16, mut n: u16, places: u16) {
-    let mut j = 0;
-    while j < places {
-        let q = ((n as u32 * 52429) >> 19) as u16;
-        cell(x + places - 1 - j, y, (p << 12) + 48 + n - q * 10);
-        n = q;
-        j += 1;
-    }
+pub fn num(x:u16,y:u16,p:u16,n:u16,places:u16){
+    ir68_fps::fix::decimal(x,y,p,n,places,cell);
 }
 pub fn msg(t: &[u8]) {
     text(12, 13, 2, t)
@@ -142,18 +116,9 @@ pub fn title(l: u16) {
 }
 #[inline(always)]
 pub unsafe fn strip(slot: u16, tile: usize, pal: u16, x: i16, y: i16, h: u16) {
-    *pages().height.get_unchecked_mut(slot as usize) = ((496 - y as u16) << 7) | h;
-    let back=pages().back();
-    let column=renderer::strip(slot,back);
-    let slot=slot+back;
-    reg(A, 0x8000 + slot);
-    reg(D, 0xfff);
-    reg(A, 0x8400 + slot);
-    reg(D, (x as u16) << 7);
-    reg(A, slot << 6);
-    let attr = (pal << 8) | (((tile >> 16) as u16) << 4);
-    column.write(h,ir68_fps::attributes::Attributes::uniform(attr),
-        |j|tile as u16+j,|step|reg(0x3c0004,step),|value|reg(D,value));
+    let cached=renderer::strip(slot,pages().back());
+    ir68_fps::sprites::column::<85>(pages(),cached,slot,tile,pal,x,y,h,
+        |v|reg(A,v),|v|reg(D,v),|v|reg(0x3c0004,v));
 }
 // Une seule évaluation UV pour deux tuiles en miroir vertical.
 // L'ordre en VRAM reste plafond lointain en bas, sol lointain en haut.
@@ -176,22 +141,16 @@ pub unsafe fn ground(s: &mut Race) {
     let back = pages().back();
     let key = pose(s.x, s.y, s.angle, s.theme);
     let last = &mut s.plane_pose[ir68_fps::Pages::cache_index(back)];
-    if *last == key {
-        return;
-    }
+    ir68_fps::scene::planes(last,key,&mut pages().height,|attributes|{
     let table = PLAN_UV
         .0
         .as_ptr()
         .cast::<u16>()
         .add((s.angle as usize & 255) * PER_ANGLE * 2);
     let slots=PLAN_SLOTS.0.as_ptr().cast::<[u16;8]>().add(s.theme as usize);
-    let heights = pages().height.as_mut_ptr();
-    for slot in 1..=20 {
-        heights.add(slot).write((496 << 7) | 14);
-    }
     // Les emplacements 1 à 20 sont réservés aux plans sur les deux pages.
     reg(0x3c0004, 2);
-    if (*last >> 24) != (key >> 24) {
+    if attributes {
         ground140::attributes(&*slots, back + 1);
     }
     ground140::ir68_fps_ground140(
@@ -201,7 +160,7 @@ pub unsafe fn ground(s: &mut Race) {
         (back + 1) as u32,
     );
     reg(0x3c0004, 1);
-    *last = key;
+    });
 }
 #[inline(never)]
 pub unsafe fn walls(s: &mut Race) {
@@ -224,42 +183,17 @@ pub unsafe fn walls(s: &mut Race) {
         .cast::<[u16; 64]>();
     let history = (HISTORY as *mut History).add(page);
     let key = ir68_fps::world::pose(s.x, s.y, s.angle, s.theme) | ((s.rear as u32) << 27);
-    let previous = s.wall_pose[page];
+
     let near = if cfg!(ir68_near18) { 375u32 } else { 0u32 };
     let destination = ((wall_bank(s.theme) as u32) << 16) | (first + back) as u32;
     let thresholds = (near << 16) | 1050;
-    if previous == key {
-        let mut changed = [0u8; 8];
-        if let Some(n) = (*history).changes(hits, heights, &mut changed) {
-            if n == 0 { return }
-            let ids = changed.iter().take(n);
-            wall64::emit(hits, heights, &HEIGHT, destination, thresholds,
-                wall_indices(s.theme), ids.map(|&i| i as usize));
-            // changes() ne renvoie que des colonnes de la page courante.
-            if !(*history).commit_columns(hits, heights, &changed, n) {
-                s.wall_pose[page] = u32::MAX;
-            }
-            return;
-        }
-    }
-    wall64::ir68_fps_wall64(hits, heights, &HEIGHT, destination, thresholds,
-        wall_indices(s.theme));
-    // Sur une vue en mouvement, éviter aussi de remplir un cache inutile.
-    if previous & 0x7fff_ffff != key {
-        s.wall_pose[page] = key | 0x8000_0000;
-        return;
-    }
-    core::ptr::copy_nonoverlapping(hits, core::ptr::addr_of_mut!((*history).hits), 1);
-    core::ptr::copy_nonoverlapping(heights, core::ptr::addr_of_mut!((*history).heights), 1);
-    s.wall_pose[page] = key;
+    ir68_fps::scene::walls(&mut s.wall_pose[page],key,&mut *history,hits,heights,
+        |dst|wall64::ir68_fps_wall64(hits,dst,&HEIGHT,destination,thresholds,wall_indices(s.theme)),
+        |dst,ids|wall64::emit(hits,dst,&HEIGHT,destination,thresholds,wall_indices(s.theme),ids.iter().map(|&i|i as usize)));
 }
 #[inline(always)]
 fn instrument(x: u16, base: u16) {
-    reg(A, 0x7002 + (x << 5) + 22);
-    reg(D, base);
-    reg(D, base + 1);
-    reg(D, base + 2);
-    reg(D, base + 3);
+    ir68_fps::fix::column::<4>(x,22,base,|v|reg(A,v),|v|reg(D,v));
 }
 /// Quatre cellules centrées sur la projection, puis les douze cellules
 /// périphériques seulement si la direction de l'impact a changé.

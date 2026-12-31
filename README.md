@@ -1,4 +1,12 @@
-# Citadel 22 · Neo Geo AES et MVS
+# Citadel 23 · Neo Geo AES et MVS
+
+[Essais et limites](docs/Tests-23.md) · [Intégrer le moteur Rust](docs/Moteur-23.md) · [Compiler et vérifier](docs/Compilation.md) · [Commandes](Jouer.md) · [Crédits](NOTICE.md)
+
+Citadel 23 transfère la gestion de la vue, des ouvertures, des silhouettes et du plan FIX dans IR68. La 22 est à gauche et la 23 à droite. Les deux cartouches sont exécutées dans Geo-Lith à 12 MHz.
+
+![Citadel 22 / 23](docs/images/approche-23.png)
+
+## Citadel 22
 
 [Essais et limites](docs/Tests-22.md) · [Intégrer le moteur Rust](docs/Moteur-22.md) · [Compiler et vérifier](docs/Compilation.md) · [Commandes](Jouer.md) · [Crédits](NOTICE.md)
 

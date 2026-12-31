@@ -25,4 +25,10 @@ done
 rustc --edition 2021 --test -O -L "$d" --extern ir68_fps="$d/libfpspc.rlib" --extern ir68_3d="$d/libir68_3dpc.rlib" "$q/tests/pipeline.rs" -o "$c/pipeline"
 "$c/pipeline" >"$c/pipeline.log" || { tail -15 "$c/pipeline.log";exit 1; }
 python3 "$gen/test_flags_join.py" >"$c/flags_join.log" 2>&1 || { tail -15 "$c/flags_join.log"; exit 1; }
+for part in material_pages tests/scene23;do
+ f=${part##*/}
+ rustc --edition 2021 --test -O -L "$d" --extern ir68_fps="$d/libfpspc.rlib" --extern ir68_3d="$d/libir68_3dpc.rlib" "$q/$part.rs" -o "$c/$f"
+ "$c/$f" >"$c/$f.log" || { tail -18 "$c/$f.log";exit 1; }
+done
+python3 "$gen/test_tile_stream68.py" > "$c/streams.log" 2>&1 || { tail -16 "$c/streams.log";exit 1; }
 grep -hE 'test result|^Ran|^OK' "$c"/*.log;date;echo VERIFIED

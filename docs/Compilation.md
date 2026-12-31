@@ -1,4 +1,30 @@
-# Citadel 22 · Compilation et tests
+# Citadel 23 · Compilation et tests
+
+[Architecture](Moteur-23.md) · [Contrats IR68](../port/ir68_fps/SCENE23.md) · [Bilan](Tests-23.md)
+
+Avec les prérequis Linux et les BIOS personnels décrits plus bas, indiquer l’archive vérifiée de P48 ou le dépôt à la révision `3e0e78d5a3563fae05b59db1b59747dff1e58b01`. Le script applique la surcouche du projet dans un nouveau répertoire. Ne pas préappliquer le correctif autonome à cette base. La première ligne affiche la racine temporaire à réutiliser.
+
+```bash
+export IR68_KIT=/srv/ir68/atelier
+export IR68_REPO=/chemin/ir68-3e0e78d.tar
+bash tools/build.sh 23
+build=/chemin/citadel-23.XXXXXXXX
+bash tools/regression.sh "$build" /chemin/Citadel-Replay.zip full
+bash tools/compare_level.sh "$build"
+bash tools/generic_ends.sh "$build" > generique.sha256
+python3 -B tools/check_generic_ends.py "$build/tmp/ir68_fps" generique.csv
+mkdir -p captures
+bash tools/compare_video.sh "$build" /chemin/Citadel-22-IR68.neo captures
+```
+
+Lancer les mesures dans une racine neuve avec plusieurs dizaines de Gio disponibles. Le test ordinaire sans `full` s’arrête après les parcours courts, les entraînements et les reprises. Avec `full`, la qualification vérifie en plus les campagnes AES et MVS, les empreintes des poses et des pixels, les résultats et le débit par niveau. Les 21 tests génériques utilisent les codes de reprise communs. La capture exige FFmpeg avec libass, libx264 et AAC, NumPy et la police DejaVu Sans. Les outils de mesure tournent sur le PC.
+
+Pour analyser les traces décompressées, exécuter `python3 -B tools/qualify23.py /chemin/traces`. Les fichiers condensés sont destinés à la qualification et à la cadence. Le contrôle intégral des grilles et les contrôles sonores demandent une nouvelle exécution en émulation.
+
+## Historique de la 22
+
+Les instructions ci-dessous documentent les révisions antérieures. Pour leur montage 21–22, utiliser les scripts de la révision 22. Le dossier `reference/22` préserve les fichiers remplacés.
+
 
 La [documentation du moteur](Moteur-22.md) détaille les interfaces Rust. Les exécutables de production ne dépendent ni des entrées enregistrées ni de la vidéo.
 

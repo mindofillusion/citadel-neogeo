@@ -5,25 +5,14 @@ mod nearest;
 use ir68_3d::projection_batch::project_many;
 use ir68_fps::rank;
 const N: usize = 12;
-#[repr(C)]
-struct Pool {
-    p: [[i32; 3]; N],
-    xy: [u32; N],
-    id: [u16; N],
-    cell: [u16; N],
-    rank: [ir68_fps::rank::Ranked; N],
-}
+use ir68_fps::sprites::{self, Anchor, Lod, Shape};
+type Pool = sprites::Projected<N>;
 #[inline(never)]
 unsafe fn gather(s: &Race, p: &mut Pool) -> usize {
     let view = renderer::camera(s);
     let (c, sn) = (view.cos, view.sin);
     let list = (&*(0x10c000 as *const ir68_fps::Sight)).iter();
-    #[repr(C)]
-    struct Work {
-        input: [[i16; 2]; 134],
-        xs: [i32; 134],
-        info: [[u16; 3]; 134],
-    }
+    type Work = sprites::Scratch<134>;
     const _: () = assert!(core::mem::size_of::<Work>() <= 2144);
     let work = &mut *(0x10d200 as *mut Work);
     let mut count = 0usize;
@@ -119,85 +108,62 @@ unsafe fn gather(s: &Race, p: &mut Pool) -> usize {
 }
 #[inline(never)]
 unsafe fn visible(x: i16, z: u16) -> bool {
-    if x < 0 || x >= 320 {
-        return false;
-    }
-    static COLUMN: [u8; 320] = ir68_fps::lookup::bands(64);
-    let col = *COLUMN.get_unchecked(x as usize) as usize;
-    (*(HITS as *const Hit).add(col)).depth > z
+    static COLUMNS: [u8; 320] = sprites::BANDS;
+    sprites::visible(&*(HITS as *const [Hit; 64]), &COLUMNS, x, z)
 }
 static SMALL: [ir68_fps::billboard::Frame; 129] =
     ir68_fps::billboard::atlas(&ir68_fps::lookup::SIZES);
 static NEAR: [ir68_fps::billboard::Frame; 353] = ir68_fps::billboard::atlas(&banks::LARGE);
 static BOLTS: [ir68_fps::lookup::Frame; 33] = ir68_fps::lookup::atlas(&[8, 12, 16, 20, 24, 28, 32]);
 #[inline(never)]
-unsafe fn draw_one(s: &Race, id: u16, x: i16, top: i16, size: i16, z: u16, mut slot: u16) -> u16 {
-    use ir68_fps::billboard::strips;
+unsafe fn draw_one(s: &Race, id: u16, x: i16, top: i16, size: i16, z: u16, slot: u16) -> u16 {
     let limit = 85 + s.rear;
     if slot <= limit || size <= 0 {
         return slot;
     }
-    let (tile, width, rows, height) = if id >= 64 {
+    let shape = if id >= 64 {
         let f = *BOLTS.get_unchecked(size.min(32) as usize);
-        (
-            banks::SHOTS + ((s.theme as usize * 6 + id as usize - 64) << 5) + f.offset as usize,
-            f.pixels as u16,
-            f.tiles as u16,
-            f.pixels as i16,
+        Shape::square(
+            banks::SHOTS + ((s.theme as usize * 6 + id as usize - 64) << 5),
+            f,
         )
     } else {
-        let (f, base) = if id < 5 && size >= 136 {
-            // Le plan proche mesure 152 unités Q8, soit au maximum 11 bandes.
-            if z < 152 {
-                return slot;
-            }
-            (
-                *NEAR.get_unchecked(size.min(352) as usize),
-                banks::large(s.theme as usize, id as usize),
-            )
-        } else {
-            (
-                *SMALL.get_unchecked(size.min(128) as usize),
-                banks::object(s.theme as usize, id as usize),
-            )
+        const POLICY: Lod = Lod {
+            switch: 136,
+            near: 152,
         };
-        (
-            base + f.offset as usize,
-            f.size >> 1,
-            f.rows,
-            f.height() as i16,
-        )
+        let Some(f) = POLICY.select(
+            size,
+            z,
+            id < 5,
+            || {
+                Shape::tall(
+                    banks::object(s.theme as usize, id as usize),
+                    *SMALL.get_unchecked(size.min(128) as usize),
+                )
+            },
+            || {
+                Shape::tall(
+                    banks::large(s.theme as usize, id as usize),
+                    *NEAR.get_unchecked(size.min(352) as usize),
+                )
+            },
+        ) else {
+            return slot;
+        };
+        f
     };
-    let left = x - (width >> 1) as i16;
-    if left >= 320 || left + width as i16 <= 0 {
-        return slot;
-    }
-    let y = top + (size - height) / 2;
-    static BANDS: [u8; 320] = ir68_fps::lookup::bands(64);
-    strips(
+    sprites::draw(
+        shape,
         x,
+        top,
+        size,
         z,
-        width,
-        |px| {
-            let i = *BANDS.get_unchecked(px as usize);
-            (*(HITS as *const Hit).add(i as usize)).depth
-        },
-        |mut i, end| {
-            while i < end && slot > limit {
-                slot -= 1;
-                display::strip(
-                    slot,
-                    tile + (i * rows) as usize,
-                    80 + id,
-                    left + (i << 4) as i16,
-                    y,
-                    rows,
-                );
-                i += 1;
-            }
-        },
-    );
-    slot
+        slot,
+        limit,
+        &*(HITS as *const [Hit; 64]),
+        |slot, tile, x, y, rows| display::strip(slot, tile, 80 + id, x, y, rows),
+    )
 }
 
 /// La disponibilité de bandes vidéo ne décide ni de la cible ni de l'IA.
@@ -274,23 +240,21 @@ pub unsafe fn draw(s: &mut Race) {
         }
         let id = *p.id.get_unchecked(i);
         let z = p.rank.get_unchecked(i).depth();
-        let (size, top) = if id >= 64 {
-            let sz = (half >> 1).clamp(8, 32);
-            (sz, 112 - sz / 2)
+        let anchor = if id >= 64 {
+            Anchor::Projectile
         } else if id >= 44 || id < 8 {
-            (half * 2, 112 - half)
+            Anchor::Full
+        } else if id >= 16
+            && (id < 24 || byte(MAP + *p.cell.get_unchecked(i) as usize * 8 + 6) & 32 == 0)
+        {
+            Anchor::Floor
         } else {
-            let cell = *p.cell.get_unchecked(i);
-            let floor =
-                (id >= 16 && id < 24) || (id >= 24 && byte(MAP + cell as usize * 8 + 6) & 32 == 0);
-            (half, if floor { 112 } else { 112 - half })
+            Anchor::Ceiling
         };
+        let (size, top) = sprites::extent::<112>(half, anchor);
         slot = draw_one(s, id, x, top, size, z, slot);
     }
-    while slot > 85 + s.rear {
-        slot -= 1;
-        *display::pages().height.get_unchecked_mut(slot as usize) = 0;
-    }
+    sprites::hide_tail(&mut display::pages().height, slot, 85 + s.rear);
 }
 
 /// Ennemis découverts lors du passage précédent. Le premier passage ne lit aucun ancien état.

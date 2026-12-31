@@ -1,0 +1,55 @@
+{
+  "_ZN7ir68_3d16projection_batch3run17hfb799ef73f679de6E": {
+    "address": 4394,
+    "table": 51030
+  },
+  "ir68_fps_ground140": {
+    "address": 42932,
+    "bytes": 302,
+    "by_set": [
+      [
+        4720384,
+        2028544
+      ],
+      [
+        4720384,
+        2028544
+      ]
+    ],
+    "cases": 256,
+    "cycles_rust": 9440768,
+    "cycles_selected": 4057088,
+    "port_words": 76800
+  },
+  "ir68_fps_strip32": {
+    "address": 42206,
+    "bytes": 434,
+    "cycles_rust": 27640484,
+    "cycles_selected": 7691490,
+    "extra_face_rays": 8192,
+    "grid_cycles": {
+      "base": 8110332,
+      "faces": 7691490,
+      "mask": 8056694,
+      "quadrants": 8118886,
+      "quadrants-mask": 8065248
+    },
+    "grid_variant": "faces",
+    "rays": 4864
+  },
+  "ir68_fps_wall64": {
+    "address": 42640,
+    "bytes": 292,
+    "cases": 96,
+    "cycles_rust": 7733712,
+    "cycles_selected": 3839816,
+    "port_words": 173285
+  },
+  "ir68_fps_nearest": {
+    "address": 21762,
+    "bytes": 196,
+    "cases": 216,
+    "cycles_rust": 19473858,
+    "cycles_selected": 4840098
+  }
+}

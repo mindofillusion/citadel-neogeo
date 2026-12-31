@@ -1,5 +1,7 @@
 # IR68 FPS · vue subjective sur grille
 
+[Construire une vue complète](SCENE23.md) · Cache, ouvertures, murs, silhouettes, plan FIX et dictionnaire de tuiles.
+
 La [version 22](../../docs/Moteur-22.md) explique la caméra, le cache des rayons, les trois listes de candidats et les silhouettes de proximité. La [version 21](../../docs/Grille-21.md) décrit le parcours de grille optimisé, les contrôles du compilateur et la régulation des vues. La [version 20](../../docs/Rendu.md) documente les plans UV5, la mise à jour des indices et la cadence par paires. Pour les plans UV4 et le cache des murs, consulter la [version 19](../../docs/Rendu-19.md). Les interfaces ci-dessous décrivent aussi les chemins historiques de la bibliothèque.
 
 Ce module Rust `no_std` partage les produits entiers et la projection groupée de `ir68_3d`. Le contexte de jeu, les scripts, les palettes, les règles de tir et la gestion de la manette restent chez l'appelant. Aucun tampon de pixels en RAM du 68000.

@@ -1,0 +1,84 @@
+test result: ok. 38 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+Ran 4 tests in 0.001s
+Ran 8 tests in 2.407s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Ran 3 tests in 0.323s
+test result: ok. 363 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 109 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Ran 6 tests in 0.001s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Ran 24 tests in 0.091s
+Ran 8 tests in 0.001s
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Ran 4 tests in 0.062s
+Ran 8 tests in 0.001s
+Ran 4 tests in 0.000s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Ran 9 tests in 0.416s
+VERIFIED
+Ran 8 tests in 0.001s
+VERIFIED
+290624 rays checked, 0 mismatches
+260736 rays checked, 0 mismatches
+260 rays checked, 0 mismatches
+86272 rays checked, 0 mismatches
+575 poses communes, cartes et rayons identiques
+VERIFIED
+VERIFIED
+VERIFIED
+VERIFIED
+262144 wall tiles verified
+35840 UV5 descriptors checked against UV4
+aes 700 refreshes, 181 poses, 392000 VRAM words verified
+VERIFIED
+VERIFIED
+262144 wall tiles verified
+35840 UV5 descriptors checked against UV4
+mvs 700 refreshes, 181 poses, 392000 VRAM words verified
+VERIFIED
+IR68 P48 + standalone patch
+Ran 4 tests in 0.001s
+OK
+test result: ok. 102 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Level 17
+views;generic_first;generic_last;optimized_first;optimized_last
+25675;492;81656;490;64876
+Level 21 final HUD transition, resume, generic then optimized
+EXIT_PENDING 21 41573 14443
+END 41574 (3, 20, 13848, 14976, 2, 0, 14443, 755, 0, 152, 3766, 7, 1, 0, 0, 0) 0 profile 0
+play 41232 375c29557d97c534a565777accdedb6103d3772d3210168293e90196e761a9bc
+EXIT_PENDING 21 36448 14443
+END 36449 (3, 20, 13848, 14976, 2, 0, 14443, 755, 0, 152, 3766, 7, 1, 0, 0, 0) 0 profile 0
+play 36108 0594ee6fe753ba70adaafea076f08f218a06073550994c99c555631902a71679
+Qualify tests
+unit-qualify.log:Ran 9 tests in 0.055s
+unit-qualify.log:OK
+unit-qualify23.log:Ran 3 tests in 0.000s
+unit-qualify23.log:OK
+aes
+21 projected-ends.sha256 bilans, instruments et empreintes conformes
+VERIFIED
+1614397 rays checked, 0 mismatches
+VERIFIED
+VERIFIED
+VERIFIED
+mvs
+21 projected-ends.sha256 bilans, instruments et empreintes conformes
+VERIFIED
+1614397 rays checked, 0 mismatches
+VERIFIED
+VERIFIED
+VERIFIED
+aes 214699 matching camera steps across 21 levels
+mvs 214699 matching camera steps across 21 levels
+211764 matching visible views including level starts
+18   211652/537043   23.325417 fps   438/511967 below 20 (0.08555%)
+21   211653/536728   23.339217 fps   348/511754 below 20 (0.06800%)
+22   211743/536741   23.348576 fps   359/511728 below 20 (0.07015%)
+23   211743/536739   23.348663 fps   347/511778 below 20 (0.06780%)

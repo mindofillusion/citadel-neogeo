@@ -131,6 +131,7 @@ if replay:
 hold_from=int(os.getenv("IR68_HOLD_FROM",99))
 priority_from=int(os.getenv("IR68_PRIORITY_FROM",99))
 previous_command=None
+pending_exit=None
 accepted=0
 switch_level=int(os.getenv("IR68_SWITCH_FROM",99))
 point=0;finish=0;action=None;stuck=0;lastpoint=0;seen=0;aim=0
@@ -341,7 +342,14 @@ for j in range(length+800):
    else:accepted|=arr[22]&160
    k&=~accepted
    previous_command=stamp
-   assert arr[6]<=len(fixed[current]),("fin de trace",current,t)
+   # Une VBL peut tomber entre tick += 1 et mode = 3 pendant le HUD.
+   # N'accepter ce relevé que sur la sortie exacte, au dernier pas attendu.
+   if arr[6]>len(fixed[current]):
+    assert pending_exit is None and k==0 and arr[5]==0, ("fin de trace",current,t)
+    assert (arr[2]>>8)+64*(arr[3]>>8)==arr[10] and arr[7]>0
+    assert arr[6]==len(fixed[current])+1 and (3,*arr[6:10],arr[39])==expected[current]
+    pending_exit=(current,t)
+    print("EXIT_PENDING",current+1,t,arr[6],flush=True)
   elif arr[0]==2 and point==len(waypoints):
    # Un téléporteur peut déposer le joueur directement sur la sortie.
    # Attendre la présentation qui confirme la victoire.
@@ -421,6 +429,9 @@ for j in range(length+800):
   start=j;t=0
  if read(0x21e)!=0xc17a:raise RuntimeError(("reset",t))
  arr=words(0x300,46)
+ if pending_exit is not None:
+  assert (arr[1],t)==pending_exit and arr[0]==3, ("sortie non confirmée",current,t)
+  pending_exit=None
  if trace_display is not None:trace_display.push(t,arr,ptr)
  row=[t,k,read(0x200),read(0x220),*arr]
  if "reticle" in sys.argv:

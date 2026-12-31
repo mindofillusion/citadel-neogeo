@@ -1,4 +1,12 @@
-# Citadel 22 · Neo Geo AES and MVS
+# Citadel 23 · Neo Geo AES and MVS
+
+[Validation](docs/Tests-23.md) · [Rust rendering guide](docs/Moteur-23.md) · [Rebuild](docs/Compilation.md) · [Controls](Playing.md) · [Credits](NOTICE.md)
+
+Citadel 23 moves camera passes, openings, sprite rendering and the FIX layer into IR68. Citadel 22 is on the left and 23 on the right. Both ROMs run at 12 MHz in Geo-Lith.
+
+![Citadel 22 / 23](docs/images/approche-23.png)
+
+## Citadel 22
 
 [Validation](docs/Tests-22.md) · [Rust rendering guide](docs/Moteur-22.md) · [Rebuild](docs/Compilation.md) · [Controls](Playing.md) · [Credits](NOTICE.md)
 

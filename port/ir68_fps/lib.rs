@@ -568,3 +568,7 @@ impl Pages {
         ((base >> 6) & 1) as usize
     }
 }
+
+pub mod scene;
+pub mod sprites;
+pub mod fix;

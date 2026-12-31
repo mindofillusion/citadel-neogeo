@@ -33,20 +33,15 @@ def build(raw,src,out,pal=None):
     if len(raw)!=67108864:raise ValueError("taille C")
     atlas=bytearray(len(raw))
     atlas[262144*128:360448*128]=raw[262144*128:360448*128]
-    banks=[{}, {}, {}]
-    ids=[]
-    for i in range(262144):
-        t=i>>15
-        m=(i>>10)&31
-        b=2 if m>=29 else int(t in (0,1,4,7))
-        tab=banks[b]
-        tile=raw[i*128:i*128+128]
-        ids.append(tab.setdefault(tile,len(tab)))
-    caps=(65536,65536,8192)
-    for i,tab in enumerate(banks):
-        if len(tab)>caps[i]:raise ValueError(('banque murs',i,len(tab)))
+    banks=[]
+    for i,cap in enumerate((65536,65536,8192)):
+        page=Path(f'wall{i}.bin').read_bytes()
+        if len(page)%128 or len(page)>cap*128:raise ValueError(('banque murs',i))
         k=i*65536*128
-        atlas[k:k+128*len(tab)]=b''.join(tab)
+        atlas[k:k+len(page)]=page
+        banks.append(len(page)//128)
+    ids=Path('wall_map.bin').read_bytes()
+    if len(ids)!=524288:raise ValueError("taille des indices")
     # Les deux surfaces du dernier thème sont inversées pour placer le plafond périodique en fin de liste.
     slots=[0,1,2,3,4,5,4,6,7,5,8,9,10,5,12,11]
     near=[139264+16384*i for i in range(3)]+[196608+16384*i for i in range(4)]+[360448,376832,458752,475136,491520,454656]
@@ -94,10 +89,9 @@ def build(raw,src,out,pal=None):
                     atlas[k:k+len(p)*128]=encode(p).tobytes()
     out.mkdir(exist_ok=True)
     (out/'atlas.bin').write_bytes(atlas)
-    (out/'wall_map.bin').write_bytes(np.array(ids,dtype='>u2').tobytes())
     (out/'plan_slots.bin').write_bytes(descriptors)
     (out/'plans.csv').write_text('theme;surface;motif;proche;loin;couleurs\n'+'\n'.join(report)+'\n')
     if colors is not None:(out/'pal.bin').write_bytes(colors)
-    print('Murs',list(map(len,banks)),'C',len(atlas),'indices',len(ids)*2,'plans',len(descriptors))
+    print('Murs',banks,'C',len(atlas),'indices',len(ids),'plans',len(descriptors))
 if __name__=='__main__':
     build(Path('raw_c.bin').read_bytes(),np.fromfile('raw_planes.bin',dtype='u1').reshape(8,2,4096),Path('.'),Path('raw_pal.bin').read_bytes())
