@@ -386,39 +386,31 @@ fn art() {
             };
             let img = vir(buf, off, w, h);
             let map = palette(&img, &p, &mut pr[(80 + id) * 16..], 256, true);
-            let mut base = banks::object(t, id);
             let shared = t > 0 && (24..44).contains(&id);
-            for size in ir68_fps::lookup::SIZES {
-                let side = (size + 15) / 16;
-                for x in 0..side {
-                    for y in 0..side {
-                        let pix = std::array::from_fn(|k| {
-                            let a = x * 16 + k % 16;
-                            let b = y * 16 + k / 16;
-                            if a >= size || b >= size {
-                                return 0;
-                            }
-                            let u = a * 64 / size;
-                            if u < 32 - w / 2 || u >= 32 + w / 2 {
-                                return 0;
-                            }
-                            map[img[b * h / size * w + u - (32 - w / 2)] as usize]
-                        });
-                        let key = base + x * side + y;
-                        if shared {
-                            assert_eq!(
-                                &c[key * 128..][..128],
-                                &sprite(&pix).unwrap(),
-                                "motif commun divergent, thème {t} objet {id}"
-                            );
-                        } else {
-                            tile(&mut c, key, pix);
+            for large in [false,true] {
+                if large && id>=5 { continue }
+                let base=if large { banks::large(t,id) } else { banks::object(t,id) };
+                let sizes:&[usize]=if large {&banks::LARGE} else {&ir68_fps::lookup::SIZES};
+                let mut next=0;
+                for &size in sizes {
+                    let frame=ir68_fps::billboard::Frame::new(next,size as u16);
+                    for i in 0..frame.strips {
+                        for j in 0..frame.rows {
+                            let pix=std::array::from_fn(|k| {
+                                let x=i as usize*16+k%16;
+                                let y=j as usize*16+k/16;
+                                frame.texel(x,y,h).map_or(0,|at|map[img[at] as usize])
+                            });
+                            let key=base+(next+i*frame.rows+j) as usize;
+                            if shared {
+                                assert_eq!(&c[key*128..][..128], &sprite(&pix).unwrap());
+                            }else{tile(&mut c,key,pix);}
                         }
                     }
+                    next=frame.end();
                 }
-                base += side * side;
+                assert!(next<=if large {1024} else {132});
             }
-            assert!(base <= banks::object(t, id) + 256);
         }
     }
     // Plan local. Une tuile par masque de murs et par type de point d'intérêt.

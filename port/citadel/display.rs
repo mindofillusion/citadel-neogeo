@@ -13,11 +13,11 @@ pub unsafe fn colors(n: u16) {
 }
 #[inline(always)]
 pub unsafe fn pages() -> &'static mut ir68_fps::Pages {
-    &mut *(0x10b600 as *mut ir68_fps::Pages)
+    renderer::page().planes()
 }
 #[inline(never)]
 pub unsafe fn present() {
-    pages().commit(|a| reg(A, a), |v| reg(D, v));
+    renderer::page().publish_drawn(|a|reg(A,a),|v|reg(D,v));
 }
 pub unsafe fn init() {
     colors(0);
@@ -143,19 +143,17 @@ pub fn title(l: u16) {
 #[inline(always)]
 pub unsafe fn strip(slot: u16, tile: usize, pal: u16, x: i16, y: i16, h: u16) {
     *pages().height.get_unchecked_mut(slot as usize) = ((496 - y as u16) << 7) | h;
-    let slot = slot + pages().back();
+    let back=pages().back();
+    let column=renderer::strip(slot,back);
+    let slot=slot+back;
     reg(A, 0x8000 + slot);
     reg(D, 0xfff);
     reg(A, 0x8400 + slot);
     reg(D, (x as u16) << 7);
     reg(A, slot << 6);
     let attr = (pal << 8) | (((tile >> 16) as u16) << 4);
-    let mut j = 0;
-    while j < h {
-        reg(D, tile as u16 + j);
-        reg(D, attr);
-        j += 1;
-    }
+    column.write(h,ir68_fps::attributes::Attributes::uniform(attr),
+        |j|tile as u16+j,|step|reg(0x3c0004,step),|value|reg(D,value));
 }
 // Une seule évaluation UV pour deux tuiles en miroir vertical.
 // L'ordre en VRAM reste plafond lointain en bas, sol lointain en haut.
@@ -216,6 +214,8 @@ pub unsafe fn walls(s: &mut Race) {
     let first = 21 + aperture::paint(s);
     let back = pages().back();
     let page = ir68_fps::Pages::cache_index(back);
+    // Les ouvertures peuvent déplacer la fin du groupe de murs.
+    for i in 85..first+64 { renderer::strip(i,back).invalidate(); }
     let hits = &*(HITS as *const [Hit; 64]);
     let heights = &mut *pages()
         .height

@@ -31,7 +31,7 @@ else
  (cd $d;sha256sum -c plan_uv4.sha) || { echo "Reconstruction UV4 complète nécessaire" >&2;exit 1; }
 fi
 if [[ "${1:-}" == assets ]];then exit;fi
-python3 port/ir68_codegen/compiler.py --out $d/ir68demo.o -- rustc "${common[@]:2}" --extern ir68_3d=$d/libir68_3d.rlib -L dependency=$d --extern pad68=$d/libpad68.rlib --extern ir68_fps=$d/libfps.rlib --crate-name ir68demo $g/main.rs
+python3 port/ir68_codegen/compiler.py --word-guards --branches relax --sret-local --require-sret --sret-rlib "$d/libir68_3d.rlib" --sret-rlib "$d/libfps.rlib" --sret-rlib "$d/libpad68.rlib" --out $d/ir68demo.o -- rustc "${common[@]:2}" --extern ir68_3d=$d/libir68_3d.rlib -L dependency=$d --extern pad68=$d/libpad68.rlib --extern ir68_fps=$d/libfps.rlib --crate-name ir68demo $g/main.rs
 mv $d/ir68demo.s $d/llvm.s
 mv $d/assembled.s $d/ir68demo.s
 nm -u $d/ir68demo.o

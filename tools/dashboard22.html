@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Citadel · Cadence sur Neo Geo</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:32px 22px 60px;max-width:980px;background:#0a1322;color:#edf4fc;font:16px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}h1{font-size:clamp(27px,4vw,48px);letter-spacing:-.04em;line-height:1;margin:18px 0}h2{font-size:20px;margin-top:30px}
+header{color:#65eed3;font-size:13px;font-weight:700;letter-spacing:1.6px}p,small,footer{color:#b4c6da}label,button{font-weight:600}button,select{background:#15263d;color:inherit;padding:9px 14px;border:1px solid #42506a;border-radius:6px;cursor:pointer}input{accent-color:#5ce6ce;flex:1;min-width:100px}#cards{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:18px 0}article{padding:16px 13px;background:#111f32;border-radius:8px;border-top:3px solid currentColor}article strong{display:block;font-size:clamp(22px,3vw,31px);color:white;margin:6px 0}article small{display:block}#panel{display:flex;align-items:center;flex-wrap:wrap;gap:14px;padding:12px 0}.plot{display:grid;grid-template-columns:40px 1fr repeat(5,minmax(45px,9%));align-items:center;gap:9px;border-bottom:1px solid #203149;padding:7px 0;text-align:right;font-size:14px}.plot:hover{background:#162e44}.bars{display:grid;gap:3px}.bars div{height:5px;border-radius:2px}.h{color:#b4c6da;font-size:12px}.h div:nth-child(2){text-align:left}output{color:#65eed3}footer{margin-top:24px;font-size:14px}#summary{padding:13px 15px;background:#15263d;border-left:3px solid #63eed2}a{color:#66ebd0}
+@media(max-width:540px){body{padding:20px 12px}.plot{grid-template-columns:20px 1fr repeat(5,34px);gap:5px}article{padding:10px 6px;font-size:13px}article small{font-size:12px}#cards{gap:5px;grid-template-columns:repeat(2,1fr)}.plot{font-size:12px}}
+</style>
+<header>IR68 &nbsp; / &nbsp; NEO GEO AES &nbsp; · &nbsp; 12 MHz</header>
+<h1>Citadel &nbsp;·&nbsp; Cadence en mouvement</h1>
+<p>Les mêmes 21 niveaux dans Geo-Lith. La 22 modifie les silhouettes. Une image différente peut donc être comptée sans changement de cadence de simulation. Le seuil permet de relire les mesures enregistrées. Il ne modifie pas la vitesse du jeu.</p>
+<div id="panel"><label for="target">Seuil &nbsp;<output id="value"></output></label><input id="target" type="range" min="17" max="25" step=".1" value="20"><button id="reset">Revenir à 20 ips</button></div>
+<div id="cards"></div>
+<div id="summary" aria-live="polite"></div><p id="baseline"></p>
+<h2>Fenêtres sous le seuil par niveau</h2>
+<p><label for="metric">Afficher &nbsp;</label><select id="metric"><option value="count">Nombre de fenêtres</option><option value="ratio">Part des fenêtres en mouvement (%)</option></select></p>
+<div class="plot h"><div>N°</div><div>Versions</div><b>18</b><b>19</b><b>20</b><b>21</b><b>22</b></div><div id="rows"></div>
+<footer>La 18 est la version recompilée. Chaque fenêtre couvre 60 rafraîchissements à 15 625 / 264 Hz et contient au moins 20 changements de position ou d’angle. Les fenêtres se chevauchent. Chaque image répétée reste dans la durée de mesure. Le taux moyen concerne tous les rafraîchissements en jeu. Avec 20 changements visibles sur 60 rafraîchissements, le taux réel est de 19,73 ips. Essaie un seuil de 19,7 pour isoler les baisses plus marquées.</footer>
+<script>
+const data=DATA_HERE, colors=['#a4b7f9','#ffb46e','#de99ed','#96c9ff','#64edd6']
+const id=x=>document.getElementById(x), sum=a=>a.reduce((x,y)=>x+y,0)
+const fmt=(x,n=0)=>x.toLocaleString('fr-FR',{minimumFractionDigits:n,maximumFractionDigits:n})
+function show(){
+const target=+id('target').value, ratio=id('metric').value==='ratio'
+id('value').textContent=fmt(target,1)+' ips'
+const values=data.map(rows=>rows.map(([t,c,h])=>[t,c,sum(h),sum(h.filter((v,i)=>i*15625<target*60*264))]))
+const totals=values.map(rows=>[0,1,2,3].map(i=>sum(rows.map(r=>r[i]))))
+id('cards').innerHTML=totals.map(([t,c,m,n],j)=>'<article style="color:'+colors[j]+'">Citadel '+(18+j)+'<strong>'+fmt(n)+'</strong><small>fenêtres lentes</small><small>'+fmt(100*n/m,3)+' % en mouvement</small><small>'+fmt(c*15625/(264*t),3)+' ips en moyenne</small></article>').join('')
+const delta=totals[3][3]-totals[4][3]
+id('summary').textContent='De la 21 à la 22, '+(delta===0?'le nombre de fenêtres lentes est identique.':fmt(Math.abs(delta))+(Math.abs(delta)===1?' fenêtre lente ':' fenêtres lentes ')+(delta>0?'en moins.':'en plus.'))
+const gap=totals[4][3]-totals[0][3]
+id('baseline').textContent="Écart de la 22 avec la 18 recompilée à ce seuil · "+(gap>0?'+':'')+fmt(gap)+(Math.abs(gap)===1?' fenêtre.':' fenêtres.')
+const arr=values[0].map((r,i)=>values.map(v=>ratio?100*v[i][3]/v[i][2]:v[i][3]))
+const max=Math.max(.001,...arr.flat())
+id('rows').innerHTML=arr.map((row,i)=>'<div class="plot"><b>'+String(i+1).padStart(2,'0')+'</b><div class="bars">'+row.map((v,j)=>'<div style="width:'+100*v/max+'%;background:'+colors[j]+'"></div>').join('')+'</div>'+row.map((v,j)=>'<span style="color:'+colors[j]+'">'+fmt(v,ratio?2:0)+'</span>').join('')+'</div>').join('')
+}
+id('target').oninput=id('metric').onchange=show;id('reset').onclick=()=>{id('target').value=20;show()};show()
+</script></html>

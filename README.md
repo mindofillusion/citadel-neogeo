@@ -1,3 +1,13 @@
+# Citadel 22 · Neo Geo AES et MVS
+
+[Essais et limites](docs/Tests-22.md) · [Intégrer le moteur Rust](docs/Moteur-22.md) · [Compiler et vérifier](docs/Compilation.md) · [Commandes](Jouer.md) · [Crédits](NOTICE.md)
+
+Cette version locale reprend le rendu avec les modules de scène IR68 issus de Wolf3D P47. La projection des colonnes se poursuit au-delà de 128 pixels. L’image ci-dessous compare le même pas du niveau 17, dans la 21 à gauche et la 22 à droite.
+
+![Même approche des tuyaux dans les deux ROM](docs/images/approche-22.png)
+
+## Archives
+
 # Citadel 21 · Neo Geo AES et MVS
 
 [Résultats et limites](docs/Tests-21.md) · [Utiliser la bibliothèque Rust](docs/Grille-21.md) · [Compilation et tests](docs/Compilation.md) · [Commandes](Jouer.md) · [Crédits](NOTICE.md)

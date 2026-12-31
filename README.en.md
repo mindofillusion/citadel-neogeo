@@ -1,3 +1,13 @@
+# Citadel 22 · Neo Geo AES and MVS
+
+[Validation](docs/Tests-22.md) · [Rust rendering guide](docs/Moteur-22.md) · [Rebuild](docs/Compilation.md) · [Controls](Playing.md) · [Credits](NOTICE.md)
+
+This local build uses the scene modules from IR68 P47. It keeps the original gameplay and projects five kinds of tall scenery at sizes up to 352 pixels. The comparison shows the same step on level 17 in Citadel 21 on the left and 22 on the right.
+
+![Level 17 approach](docs/images/approche-22.png)
+
+## Earlier versions
+
 # Citadel 21 · Neo Geo AES and MVS
 
 [Results](docs/Tests-21.md) · [Rust integration](docs/Grille-21.md) · [Build guide](docs/Compilation.md) · [Controls](Jouer.md) · [Credits](NOTICE.md)

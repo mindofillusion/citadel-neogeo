@@ -5,6 +5,7 @@ pub mod combat;
 #[inline(always)]
 #[cfg(target_arch = "m68k")]
 unsafe fn put(i: usize, v: u8) {
+    renderer::invalidate();
     wr((MAP + i) as *mut u8, v)
 }
 fn announce(s: &mut Race, n: u16) {

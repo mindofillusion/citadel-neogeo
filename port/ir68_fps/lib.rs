@@ -405,14 +405,6 @@ pub struct Pages {
     pub height: [u16; 96],
 }
 impl Pages {
-    /// Index du cache associé à une base de sprites (0 ou 96).
-    /// Le bit 6 distingue les pages. Un masque borne toujours le résultat,
-    /// même si le code 68000 emploie 0xff pour la valeur booléenne vraie.
-    #[inline(always)]
-    pub const fn cache_index(base: u16) -> usize {
-        ((base >> 6) & 1) as usize
-    }
-
     pub const fn new() -> Self {
         Self {
             active: 96,
@@ -561,3 +553,18 @@ pub mod contact;
 pub mod areas;
 pub mod volley;
 pub mod cadence;
+pub mod view;
+pub mod candidates;
+pub mod intersections;
+pub mod publication;
+pub mod attributes;
+pub mod billboard;
+impl Pages {
+    /// Index du cache associé à une base de sprites (0 ou 96).
+    /// Le bit 6 distingue les pages. Un masque borne toujours le résultat,
+    /// même si le code 68000 emploie 0xff pour la valeur booléenne vraie.
+    #[inline(always)]
+    pub const fn cache_index(base: u16) -> usize {
+        ((base >> 6) & 1) as usize
+    }
+}

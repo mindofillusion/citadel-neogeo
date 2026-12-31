@@ -15,8 +15,8 @@ struct Pool {
 }
 #[inline(never)]
 unsafe fn gather(s: &Race, p: &mut Pool) -> usize {
-    let c = sine(s.angle + 64);
-    let sn = sine(s.angle);
+    let view = renderer::camera(s);
+    let (c, sn) = (view.cos, view.sin);
     let list = (&*(0x10c000 as *const ir68_fps::Sight)).iter();
     #[repr(C)]
     struct Work {
@@ -62,8 +62,8 @@ unsafe fn gather(s: &Race, p: &mut Pool) -> usize {
             (k, v, col, ox, oy, 0)
         };
         *work.input.get_unchecked_mut(count) = [
-            (ox as i16).wrapping_sub(s.x as i16),
-            (oy as i16).wrapping_sub(s.y as i16),
+            (ox as i16).wrapping_sub(view.eye.x as i16),
+            (oy as i16).wrapping_sub(view.eye.y as i16),
         ];
         *work.info.get_unchecked_mut(count) = [k, v, if shot != 0 { shot } else { col as u16 }];
         count += 1;
@@ -126,45 +126,81 @@ unsafe fn visible(x: i16, z: u16) -> bool {
     let col = *COLUMN.get_unchecked(x as usize) as usize;
     (*(HITS as *const Hit).add(col)).depth > z
 }
-static FRAMES: [ir68_fps::lookup::Frame; 129] = ir68_fps::lookup::atlas(&ir68_fps::lookup::SIZES);
+static SMALL: [ir68_fps::billboard::Frame; 129] =
+    ir68_fps::billboard::atlas(&ir68_fps::lookup::SIZES);
+static NEAR: [ir68_fps::billboard::Frame; 353] = ir68_fps::billboard::atlas(&banks::LARGE);
+static BOLTS: [ir68_fps::lookup::Frame; 33] = ir68_fps::lookup::atlas(&[8, 12, 16, 20, 24, 28, 32]);
 #[inline(never)]
 unsafe fn draw_one(s: &Race, id: u16, x: i16, top: i16, size: i16, z: u16, mut slot: u16) -> u16 {
-    if slot <= 85 + s.rear {
+    use ir68_fps::billboard::strips;
+    let limit = 85 + s.rear;
+    if slot <= limit || size <= 0 {
         return slot;
     }
-    let selected = FRAMES[size.clamp(0, 128) as usize];
-    let actual = selected.pixels as i16;
-    let h = selected.tiles as i16;
-    let offs = selected.offset as usize;
-    let base = if id >= 64 {
-        banks::SHOTS + ((s.theme as usize * 6 + id as usize - 64) << 5) + offs
+    let (tile, width, rows, height) = if id >= 64 {
+        let f = *BOLTS.get_unchecked(size.min(32) as usize);
+        (
+            banks::SHOTS + ((s.theme as usize * 6 + id as usize - 64) << 5) + f.offset as usize,
+            f.pixels as u16,
+            f.tiles as u16,
+            f.pixels as i16,
+        )
     } else {
-        banks::object(s.theme as usize, id as usize) + offs
+        let (f, base) = if id < 5 && size >= 136 {
+            // Le plan proche mesure 152 unités Q8, soit au maximum 11 bandes.
+            if z < 152 {
+                return slot;
+            }
+            (
+                *NEAR.get_unchecked(size.min(352) as usize),
+                banks::large(s.theme as usize, id as usize),
+            )
+        } else {
+            (
+                *SMALL.get_unchecked(size.min(128) as usize),
+                banks::object(s.theme as usize, id as usize),
+            )
+        };
+        (
+            base + f.offset as usize,
+            f.size >> 1,
+            f.rows,
+            f.height() as i16,
+        )
     };
-    let mut i = 0;
-    while i < h && slot > 85 + s.rear {
-        if (id < 8 || id >= 44 && id < 64)
-            && (i * 16 >= 3 * actual / 4 || i * 16 + 16 <= actual / 4)
-        {
-            i += 1;
-            continue;
-        }
-        let a = x - actual / 2 + i * 16;
-        if visible(a + (actual - i * 16).min(16) / 2, z) {
-            slot -= 1;
-            display::strip(
-                slot,
-                base + (i * h) as usize,
-                80 + id,
-                a,
-                top + (size - actual) / 2,
-                h as u16,
-            );
-        }
-        i += 1;
+    let left = x - (width >> 1) as i16;
+    if left >= 320 || left + width as i16 <= 0 {
+        return slot;
     }
+    let y = top + (size - height) / 2;
+    static BANDS: [u8; 320] = ir68_fps::lookup::bands(64);
+    strips(
+        x,
+        z,
+        width,
+        |px| {
+            let i = *BANDS.get_unchecked(px as usize);
+            (*(HITS as *const Hit).add(i as usize)).depth
+        },
+        |mut i, end| {
+            while i < end && slot > limit {
+                slot -= 1;
+                display::strip(
+                    slot,
+                    tile + (i * rows) as usize,
+                    80 + id,
+                    left + (i << 4) as i16,
+                    y,
+                    rows,
+                );
+                i += 1;
+            }
+        },
+    );
     slot
 }
+
+/// La disponibilité de bandes vidéo ne décide ni de la cible ni de l'IA.
 #[inline(never)]
 pub unsafe fn prepare(s: &mut Race) {
     let p = &mut *(0x10b300 as *mut Pool);
@@ -172,58 +208,85 @@ pub unsafe fn prepare(s: &mut Race) {
     reg(0x10022c, word(0x100200));
     reg(0x10022e, n as u16);
     project_many::<160, 112>(p.p.get_unchecked(..n), p.xy.get_unchecked_mut(..n));
+    renderer::lists().rebuild(n as u16, |j| {
+        let i = j as usize;
+        let id = *p.id.get_unchecked(i);
+        let x = (*p.xy.get_unchecked(i) >> 16) as i16;
+        let enemy = id >= 44 && id < 64;
+        ir68_fps::candidates::Roles {
+            visible: x >= -88 && x < 408,
+            target: (enemy || id == 17) && x >= -32 && x < 352,
+            simulate: enemy,
+        }
+    });
     reg(0x100230, word(0x100200));
 }
+
 #[inline(never)]
-pub unsafe fn draw(s: &mut Race) {
-    let p = &mut *(0x10b300 as *mut Pool);
-    let n = (word(0x10022e) as usize).min(N);
-    let mut slot = 96;
-    let mut i = 0;
+unsafe fn contacts(s: &mut Race, p: &Pool) {
     let center = &*(HITS as *const Hit).add(32);
     s.facing = center.edge;
     s.hit = center.depth;
     let mut target = 0;
-    while i < n {
-        let j = i;
-        i += 1;
-        let z = p.rank.get_unchecked(j).depth();
-        let xy = *p.xy.get_unchecked(j);
+    for &j in renderer::lists().targets.complete().unwrap_or(&[]) {
+        let i = j as usize;
+        let xy = *p.xy.get_unchecked(i);
         let x = (xy >> 16) as i16;
         let half = 112 - xy as i16;
-        let id = *p.id.get_unchecked(j);
-        let cell = *p.cell.get_unchecked(j);
-        if x < -32 || x > 351 || half <= 0 {
+        let z = p.rank.get_unchecked(i).depth();
+        let id = *p.id.get_unchecked(i);
+        let cell = *p.cell.get_unchecked(i);
+        if half <= 0 {
             continue;
         }
-        let mut size = half * 2;
-        let mut top = 112 - half;
-        if id >= 64 {
-            size = (half >> 1).clamp(8, 32);
-            top = 112 - size / 2;
-        } else if id >= 44 {
-            if visible(x.clamp(0, 319), z) {
-                if target == 0 && (x - 160).abs() < half / 2 + if z <= 250 { 48 } else { 4 } {
-                    target = cell + 1;
-                    s.hitdist = z;
-                }
-                if z < 1800 && x >= 0 && x < 320 {
-                    rules::combat::engage(s, cell);
-                }
-            }
-        } else if id >= 8 {
-            if id == 17 && target == 0 && (x - 160).abs() < half / 2 + 6 && visible(x, z) {
+        if id == 17 {
+            if target == 0 && (x - 160).abs() < half / 2 + 6 && visible(x, z) {
                 target = cell + 1;
                 s.hitdist = z;
             }
-            size = half;
-            if id >= 24 && byte(MAP + cell as usize * 8 + 6) & 32 == 0 || id >= 16 && id < 24 {
-                top = 112;
+        } else if visible(x.clamp(0, 319), z) {
+            if target == 0 && (x - 160).abs() < half / 2 + if z <= 250 { 48 } else { 4 } {
+                target = cell + 1;
+                s.hitdist = z;
+            }
+            if z < 1800 && x >= 0 && x < 320 {
+                rules::combat::engage(s, cell);
             }
         }
-        slot = draw_one(s, id, x, top, size, z, slot);
     }
     s.target = target;
+}
+#[inline(never)]
+pub unsafe fn draw(s: &mut Race) {
+    let p = &*(0x10b300 as *const Pool);
+    contacts(s, p);
+    let mut slot = 96;
+    for &j in renderer::lists().visible.complete().unwrap_or(&[]) {
+        if slot <= 85 + s.rear {
+            break;
+        }
+        let i = j as usize;
+        let xy = *p.xy.get_unchecked(i);
+        let x = (xy >> 16) as i16;
+        let half = 112 - xy as i16;
+        if half <= 0 {
+            continue;
+        }
+        let id = *p.id.get_unchecked(i);
+        let z = p.rank.get_unchecked(i).depth();
+        let (size, top) = if id >= 64 {
+            let sz = (half >> 1).clamp(8, 32);
+            (sz, 112 - sz / 2)
+        } else if id >= 44 || id < 8 {
+            (half * 2, 112 - half)
+        } else {
+            let cell = *p.cell.get_unchecked(i);
+            let floor =
+                (id >= 16 && id < 24) || (id >= 24 && byte(MAP + cell as usize * 8 + 6) & 32 == 0);
+            (half, if floor { 112 } else { 112 - half })
+        };
+        slot = draw_one(s, id, x, top, size, z, slot);
+    }
     while slot > 85 + s.rear {
         slot -= 1;
         *display::pages().height.get_unchecked_mut(slot as usize) = 0;
@@ -237,15 +300,12 @@ pub unsafe fn think(s: &Race) {
         return;
     }
     let p = &*(0x10b300 as *const Pool);
-    let n = (word(0x10022e) as usize).min(N);
-    let mut i = 0;
     let mut work = 0;
-    while i < n && work < 5 {
-        let j = i;
-        i += 1;
-        if !(44..64).contains(p.id.get_unchecked(j)) {
-            continue;
+    for &id in renderer::lists().simulation.complete().unwrap_or(&[]) {
+        if work >= 5 {
+            break;
         }
+        let j = id as usize;
         let x = (*p.xy.get_unchecked(j) >> 16) as i16;
         let dist = p.rank.get_unchecked(j).depth();
         if dist > 2100 || !visible(x.clamp(0, 319), dist) {
@@ -276,6 +336,7 @@ pub unsafe fn think(s: &Race) {
             if next == index(s.x, s.y) || byte(other + 7) != 0 || byte(other + 5) & 31 != 0 {
                 continue;
             }
+            renderer::invalidate();
             wr((MAP + k * 8 + 7) as *mut u8, 0);
             wr((other + 7) as *mut u8, e);
         }

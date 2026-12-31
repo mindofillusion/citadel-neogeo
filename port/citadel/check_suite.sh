@@ -22,4 +22,7 @@ for i in ir68_3d ir68_fps audio68 pad68 ir68_portal wall64 frame_pacing;do
  esac
  (rustc --edition 2021 --test --crate-name "$i" -O "${opt[@]}" "$f" -o "$c/$i" && "$c/$i") >"$c/$i.log" 2>&1 || { tail -9 "$c/$i.log";exit 1; }
 done
+rustc --edition 2021 --test -O -L "$d" --extern ir68_fps="$d/libfpspc.rlib" --extern ir68_3d="$d/libir68_3dpc.rlib" "$q/tests/pipeline.rs" -o "$c/pipeline"
+"$c/pipeline" >"$c/pipeline.log" || { tail -15 "$c/pipeline.log";exit 1; }
+python3 "$gen/test_flags_join.py" >"$c/flags_join.log" 2>&1 || { tail -15 "$c/flags_join.log"; exit 1; }
 grep -hE 'test result|^Ran|^OK' "$c"/*.log;date;echo VERIFIED

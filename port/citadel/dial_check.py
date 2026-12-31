@@ -29,7 +29,16 @@ def panel(lut,t,angle,gun):
 def check(root,folder,ref,uv4=False):
     if uv4:
         # Independent historical overlay check plus a separate full UV4 snapshot.
-        records=Path(__file__).with_name('uv4-ends.sha256').read_text().splitlines()
+        # La géométrie des colonnes reste visible sous le cadre transparent.
+        # Sélection explicite de la référence de la ROM, jamais selon le
+        # résultat observé. Conserver le contrôle UV4 des versions 19 à 21.
+        import os
+        rom = root / os.environ.get('IR68_GAME','demo.neo')
+        with rom.open('rb') as src:
+            cart = hashlib.sha256(src.read()).hexdigest()
+        projected = cart == 'c2f87077b0ae617808e8ae23668549d1966e31632190963837b15977ae317155'
+        reference = 'projected-ends.sha256' if projected else 'uv4-ends.sha256'
+        records=Path(__file__).with_name(reference).read_text().splitlines()
         hashes={line.split()[1]:line.split()[0] for line in records}
         assert len(hashes)==21
     lut=decode(root)
@@ -54,10 +63,10 @@ def check(root,folder,ref,uv4=False):
             if diff[50:134,50:270].any() or diff[176:208,112:200].any():
                 raise ValueError((name,'panel or instrument changed'))
             if hashlib.sha256(result.tobytes()).hexdigest()!=hashes[name]:
-                raise ValueError((name,'UV4 full frame mismatch'))
+                raise ValueError((name,reference,'full frame mismatch'))
             continue
         if diff.any():
             y,x=np.argwhere(diff)[0]
             raise ValueError((name,diff.sum(),x,y,expected[y,x],result[y,x]))
-    print(len(ends),'bilans UV4, instruments et empreintes conformes' if uv4 else 'bilans vérifiés intégralement, instrument compris')
+    print(len(ends),reference if uv4 else 'historical', 'bilans, instruments et empreintes conformes')
 if __name__=='__main__':check(*map(Path,sys.argv[1:4]),uv4=sys.argv[4:]==['--uv4'])

@@ -9,6 +9,7 @@ mod banks;
 mod continue_game;
 mod display;
 mod objects;
+mod renderer;
 mod rules;
 #[path = "../ir68_fps/strip.rs"]
 mod strip;
@@ -46,21 +47,6 @@ unsafe fn grid() -> &'static Map {
 #[inline(always)]
 unsafe fn sine(i: u16) -> i16 {
     *SIN.get_unchecked(i as usize)
-}
-#[inline(never)]
-unsafe fn scan(s: &mut Race, first: usize) {
-    let seen = &mut *(0x10c000 as *mut ir68_fps::Sight);
-    if first == 0 {
-        seen.clear();
-    }
-    let rays = RAYS.0.as_ptr().cast::<Ray>().add((s.angle as usize) << 6);
-    strip::ir68_fps_strip32(
-        grid(),
-        &*rays.add(first).cast::<[Ray; 32]>(),
-        &mut *(HITS as *mut Hit).add(first).cast::<[Hit; 32]>(),
-        seen,
-        ((s.x as u32) << 16) | s.y as u32,
-    );
 }
 #[inline(never)]
 unsafe fn load(s: &mut Race) {
@@ -168,18 +154,18 @@ unsafe fn load(s: &mut Race) {
         s.age = 0;
         s.screen = 65535;
         s.hud[0] = 65535;
-        *display::pages() = ir68_fps::Pages::new();
+        renderer::reset();
         display::colors(s.theme);
         s.load += 1;
         return;
     }
     if s.load == 12 {
-        scan(s, 0);
+        renderer::cast(s, 0);
         s.load += 1;
         return;
     }
     if s.load == 13 {
-        scan(s, 32);
+        renderer::cast(s, 32);
         s.load += 1;
         return;
     }
@@ -351,9 +337,7 @@ pub unsafe extern "C" fn ir68_frame() {
         return;
     }
     if s.phase == 2 {
-        display::walls(s);
-        objects::draw(s);
-        s.phase = 3;
+        renderer::paint(s);
         return;
     }
     if s.phase == 3 {
@@ -398,22 +382,10 @@ pub unsafe extern "C" fn ir68_frame() {
         rules::combat::fly(s);
     }
     s.press = 0;
-    scan(s, 0);
-    display::ground(s);
-    scan(s, 32);
-    if s.moving == [0, 0] {
-        wr(&mut s.phase, 2);
-        objects::prepare(s);
-    } else {
-        objects::prepare(s);
-        aperture::prepare(s);
-        wr(&mut s.phase, 2);
-    }
+    renderer::geometry(s);
     // Si le calcul a déjà consommé un retour vertical, la page masquée
     // est libre. Ne pas perdre le reste de cette trame à attendre.
     if word(0x100200).wrapping_sub(word(0x100222)) >= 1 && s.tick != 0 {
-        display::walls(s);
-        objects::draw(s);
-        s.phase = 3;
+        renderer::paint(s);
     }
 }

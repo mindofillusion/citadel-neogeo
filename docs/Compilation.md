@@ -1,3 +1,41 @@
+# Citadel 22 · Compilation et tests
+
+La [documentation du moteur](Moteur-22.md) détaille les interfaces Rust. Les exécutables de production ne dépendent ni des entrées enregistrées ni de la vidéo.
+
+## Construire la ROM 22
+
+Utiliser le kit Linux x86-64 décrit dans les prérequis plus bas. Désigner comme `IR68_REPO` soit le dépôt IR68 à la révision `50455cbe94fa46542c88838ec4ae47b7ed9fb3fc`, soit le fichier `ir68-50455cb.tar` livré à côté de la ROM. Cette archive contient le sous-arbre `neogeo` exporté de P47 et vérifié fichier par fichier. Le script contrôle son SHA-256 avant extraction. Les sources Citadel apportent les extensions locales par-dessus cette base.
+
+```bash
+export IR68_KIT=/srv/ir68/atelier
+export IR68_REPO=/chemin/ir68-50455cb.tar
+bash tools/build.sh 22
+```
+
+Le chemin du répertoire temporaire apparaît en première ligne. Le manifeste contrôle les ressources, puis la cartouche. La reconstruction des versions 18 à 21 requiert le dépôt historique `73d962b` et un argument de version explicite.
+
+## Contrôler et reproduire les captures
+
+Remplacer les chemins d’exemple. Utiliser un répertoire de compilation neuf, les BIOS locaux et le fichier de commandes de la livraison. Le test complet vérifie également les empreintes des poses de la 21 et les nouvelles références visuelles de la 22. Il conserve les répétitions d’écran pour mesurer le débit. Les tests de capture demandent plusieurs Gio libres.
+
+```bash
+build=/chemin/citadel-22.XXXXXXXX
+bash tools/regression.sh "$build" /chemin/Citadel-Replay.zip full
+bash tools/compare_level.sh "$build"
+bash tools/generic_ends.sh "$build" > generique.sha256
+python3 -B tools/check_generic_ends.py "$build/tmp/ir68_fps" generique.csv
+mkdir -p captures
+bash tools/compare_video.sh "$build" /chemin/Citadel-21-IR68.neo captures
+```
+
+Le contrôle générique démarre chaque niveau depuis son code de reprise et utilise le même enregistrement des commandes. Il compare séparément la suite complète des vues modifiées, et l’écran de sortie au 25ᵉ rappel après la fin du niveau. Le script de comparaison vidéo inclut le contrôle de croissance des trois colonnes. Pour l’affichage de la cadence, lancer aussi `python3 -B tools/report22.py` afin de reconstruire les tableaux de synthèse.
+
+Pour isoler la vérification des tuiles avec une ancienne construction, exécuter `python3 tools/check_billboards.py "$build/tmp/ir68_fps" "$build21/tmp/ir68_fps"`. Cette comparaison contrôle aussi les marges transparentes supprimées. Les scripts de vidéo emploient FFmpeg avec libass, libx264 et DejaVu Sans. Les mesures de la coulée viennent des sorties RVB brutes. Le montage montre deux passages à la fréquence réelle des rafraîchissements émulés. Il ne contient pas de son.
+
+`tools/dashboard22.py` accepte les cinq répertoires `fullaes` des constructions 18 à 22, dans cet ordre, puis le nom du fichier HTML. Les outils de qualification 20 et 21 restent indépendants et exigent l’identité des rendus de ces versions.
+
+---
+
 # Citadel 21 · Compilation et tests
 
 Les BIOS et la chaîne croisée restent externes. Le code de la 21 est fourni sous forme de modules pour la révision épinglée d’IR68. Le [guide de la grille](Grille-21.md) décrit leur intégration et les tests du compilateur.

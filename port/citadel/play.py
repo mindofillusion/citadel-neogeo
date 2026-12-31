@@ -359,6 +359,8 @@ for j in range(length+800):
    if finish==1 and campaign and arr[0]==3:
     saved=inventory()
     print("SAVED",current,t,saved,flush=True)
+   if finish==1 and 'stop-on-exit' in sys.argv:break
+   if finish==26 and 'stop-after-snap' in sys.argv:break
    if finish==25 and 'snap' in sys.argv:
     p=C.string_at(ptr+24*1280,224*1280)
     name='end%02d.rgb'%(arr[1]+1)
@@ -451,6 +453,14 @@ for j in range(length+800):
     assert (vx,vy)==(int(dx/n),int(dy/n)),('BADVEL',t,e,dx,dy,n,vx,vy,gun,pose,tick)
     checked+=1
   played+=1
+  # Une vue commencée en phase 1 peut être publiée entre deux VBL.
+  # Au retour en phase 0, tick est déjà incrémenté. La caméra, la grille
+  # et les 64 impacts sont encore ceux de cette vue jusqu'au prochain step.
+  # Seulement pour le test intégral, sans échantillonnage de campagne.
+  if 'pair-complete' in sys.argv and arr[5]==0 and arr[6]>0 and last==arr[6]-2:
+   assert 'lite' not in sys.argv
+   last=arr[6]-1
+   samples.write(struct.pack('>4H',*arr[2:5],last)+C.string_at(a+0xb000,512)+C.string_at(a+0x1000,32768))
   if arr[5] in (2,3) and arr[6]!=last:
    if 'audit' in sys.argv:
     mp=C.string_at(a+0x1000,32768)

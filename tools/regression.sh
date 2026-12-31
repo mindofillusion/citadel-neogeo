@@ -20,6 +20,10 @@ export PATH="$kit/tmp/ir68-as/usr/bin:$PATH" PYTHONPATH="$kit/lab/work/nas25:$ki
 source env.sh
 d=tmp/ir68_fps
 g=port/citadel
+if [[ -f "$build/Citadel-22-IR68.neo" ]]; then
+    cmp "$build/Citadel-22-IR68.neo" "$d/demo.neo"
+    python3 "$root/tools/check_billboards.py" "$d"
+fi
 bash "$g/check_suite.sh"
 python3 port/ir68_codegen/test_vram68.py
 [[ -n "$replay" ]] || exit 0
@@ -54,7 +58,10 @@ done
 for file in display.csv display.frames.csv windows.csv; do
     cmp "$d/fullaes/$file" "$d/fullmvs/$file"
 done
-if [[ -f "$d/plan_uv5.bin" ]]; then
+if [[ -f "$build/Citadel-22-IR68.neo" ]]; then
+    python3 "$root/tools/test_qualify.py"
+    python3 "$root/tools/qualify22.py" "$d"
+elif [[ -f "$d/plan_uv5.bin" ]]; then
     python3 "$root/tools/test_qualify.py"
     args=(--version 20)
     if [[ -f "$build/Citadel-21-IR68.neo" ]]; then

@@ -12,7 +12,7 @@ cp $j/demo.neo $d/ref.neo
 
 for m in orig optimized;do
  r=ref.neo; if test $m = optimized;then r=results/cart.neo;fi
-(cd lab/work/audio29; PYTHONPATH=$PWD:$PYTHONPATH IR68_GAME=$r python3 "$SER5DIR"/$g/play.py aes 0 4300 $m route fire audit) >$d/$m.log 2>&1 || { tail $d/$m.log;exit 1; }
+(cd lab/work/audio29; PYTHONPATH=$PWD:$PYTHONPATH IR68_GAME=$r python3 "$SER5DIR"/$g/play.py aes 0 4300 $m route fire audit pair-complete) >$d/$m.log 2>&1 || { tail $d/$m.log;exit 1; }
 tail -3 $d/$m.log
 done
 
