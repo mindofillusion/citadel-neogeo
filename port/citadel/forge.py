@@ -93,6 +93,9 @@ def build(raw,src,out,pal=None):
                         p=p.reshape(16,16,256)[:8,:8,:].reshape(64,256)
                     k=(first[slot]+j*len(p))*128
                     atlas[k:k+len(p)*128]=encode(p).tobytes()
+    close=Path('wall_zoom.bin').read_bytes()
+    assert len(close)==4096*128 and not any(atlas[520192*128:])
+    atlas[520192*128:]=close
     out.mkdir(exist_ok=True)
     (out/'atlas.bin').write_bytes(atlas)
     (out/'plan_slots.bin').write_bytes(descriptors)

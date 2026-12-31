@@ -324,11 +324,12 @@ pub unsafe fn draw(s: &mut Race) {
         };
         let (size, top) = sprites::extent::<112>(half, anchor);
         if priority > z && id < 44 {
-            let cap = ir68_fps::upright::fit_height(size,slot-(85+s.rear),reserve);
+            let head=sprites::with_foreground(slot,85+s.rear,reserve,size);
+            let cap = ir68_fps::upright::fit_height(size,head-(85+s.rear),reserve);
             if cap <= 0 || (id < 5 && size >= 136 && z < 152) {
                 continue;
             }
-            slot = draw_one(s, id, x, top+((size-cap)>>1), cap, z, slot);
+            slot = draw_one(s, id, x, top+((size-cap)>>1), cap, z, head).min(96);
         } else {
             slot = draw_one(s, id, x, top, size, z, slot);
         }

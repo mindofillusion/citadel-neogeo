@@ -1,3 +1,32 @@
+# Reproduire Citadel 28
+
+[Résultats](Tests-28.md) · [API](IR68-28.md)
+
+Utiliser le kit Linux de l’atelier décrit ci-dessous. Cloner les deux bundles sur la branche citadel-28 si les dépôts sont absents. Seuls les dossiers citadel et ionrift8 du jeu sont placés sur le socle commun en 28. Le script préserve les reconstructions 18 à 27 avec leurs propres références.
+
+Depuis le dépôt du jeu, exécuter les commandes en série. L’utilitaire light26.py s’applique aussi à la 28. Il fixe l’affinité à un seul processeur logique, réduit les priorités CPU et disque et limite les tâches de compilation.
+
+```bash
+export IR68_KIT=/srv/ir68/atelier
+export IR68_REPO=$(realpath ../ir68)
+export PATH="$IR68_KIT/tmp/ir68-as/usr/bin:$IR68_KIT/tmp/pd-m31-bd29/pasmo/usr/bin:$PATH"
+lot=$(realpath ..)
+other=$(realpath ../..)
+tools=$(realpath tools)
+python3 tools/light26.py bash tools/build.sh 28 | tee /tmp/build28.log
+build=$(sed -n 's/^Build directory: //p' /tmp/build28.log | head -1)
+test -s "$build/Citadel-28-IR68.neo"
+python3 tools/light26.py bash tools/regression.sh "$build"
+python3 tools/light26.py bash tools/cross28.sh \
+    "$other/Publication-Wolf3D-NeoGeo-P49/jeu" \
+    "$other/Publication-Ion-Rift-08/ion-rift-neogeo"
+mkdir "$build/comparison"
+(cd "$build" && python3 "$tools/light26.py" bash "$tools/capture28.sh" \
+    "$other/Publication-Citadel-25" "$other/Publication-Citadel-27" "$build/comparison")
+```
+
+Pour compiler à partir du seul instantané IR68, affecter le chemin absolu de ir68-28.tar à IR68_REPO. Le test croisé demande le dépôt complet et son historique. Le banc vidéo utilise les BIOS de l'atelier, Citadel-Replay.zip de la livraison 25 et la ROM 27 vérifiée. Il rejoue les parcours et compare le résultat aux CSV de validation. Laisser les optimisations de Python désactivées pour conserver les assertions. Les outils de campagne complète restent disponibles séparément.
+
 # Reproduire Citadel 27
 
 [Résultats](Tests-27.md) · [API](IR68-27.md)

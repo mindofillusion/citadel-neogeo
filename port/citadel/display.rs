@@ -15,12 +15,18 @@ pub unsafe fn colors(n: u16) {
 pub unsafe fn pages() -> &'static mut ir68_fps::Pages {
     renderer::page().planes()
 }
+#[inline(always)]
+unsafe fn foreground()->&'static mut ir68_fps::sprites::Foreground {
+    &mut *(0x10bcf0 as *mut ir68_fps::sprites::Foreground)
+}
 #[inline(never)]
 pub unsafe fn present() {
-    renderer::page().publish_drawn(|a|reg(A,a),|v|reg(D,v));
+    if !renderer::page().publish_drawn(|a|reg(A,a),|v|reg(D,v)) {return}
+    foreground().present(renderer::page().active(),|a|reg(A,a),|v|reg(D,v));
 }
 pub unsafe fn init() {
     colors(0);
+    hide();
     reg(0x401ffe, 0);
     for base in [0, 96] {
         reg(A, 0x8001 + base);
@@ -40,9 +46,10 @@ pub unsafe fn init() {
     }
 }
 pub fn hide() {
+    unsafe {*foreground()=ir68_fps::sprites::Foreground::new();}
     reg(A, 0x8201);
     let mut i = 0;
-    while i < 191 {
+    while i < 193 {
         reg(D, 0);
         i += 1;
     }
@@ -116,6 +123,10 @@ pub fn title(l: u16) {
 }
 #[inline(always)]
 pub unsafe fn strip(slot: u16, tile: usize, pal: u16, x: i16, y: i16, h: u16) {
+    if slot==96 {
+        foreground().strip(pages().back(),tile,pal,x,y,h,|a|reg(A,a),|v|reg(D,v));
+        return
+    }
     let cached=renderer::strip(slot,pages().back());
     ir68_fps::sprites::column::<85>(pages(),cached,slot,tile,pal,x,y,h,
         |v|reg(A,v),|v|reg(D,v),|v|reg(0x3c0004,v));
@@ -192,7 +203,7 @@ pub unsafe fn walls(s: &mut Race) {
     let key = ir68_fps::world::pose(s.x, s.y, s.angle, s.theme) | ((s.rear as u32) << 27);
 
     let near = ir68_fps::world::FOCAL as u32;
-    let flags=wall64::incidence(s.angle);
+    let flags=wall64::incidence(s.angle)|wall64::CONTACT;
     let centers=CENTERS.0.as_ptr().cast::<u16>();
     let destination = (((wall_bank(s.theme)|flags) as u32) << 16) | (first + back) as u32;
     let thresholds = (near << 16) | 1050;

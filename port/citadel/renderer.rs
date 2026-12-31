@@ -18,7 +18,8 @@ const STRIPS: usize = 0x10bc00;
 const _: () = {
     assert!(PAGES + core::mem::size_of::<Publication>() <= 0x10b700);
     assert!(0x10b700 + 2 * core::mem::size_of::<ir68_fps::history::History>() <= STRIPS);
-    assert!(STRIPS + 22 * core::mem::size_of::<Column>() <= 0x10bd00);
+    assert!(STRIPS + 22 * core::mem::size_of::<Column>() <= 0x10bcf0);
+    assert!(0x10bcf0 + core::mem::size_of::<sprites::Foreground>() <= 0x10bd00);
     assert!(0x10bd00 + core::mem::size_of::<Roles>() <= DIRTY);
     assert!(CACHE + core::mem::size_of::<Cache>() <= 0x10df00);
 };

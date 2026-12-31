@@ -1,3 +1,11 @@
+# Citadel 28 · Neo Geo AES et MVS
+
+[Mesures et limites](docs/Tests-28.md) · [API Rust](docs/IR68-28.md) · [Compilation](docs/Compilation.md) · [Commandes](Jouer.md) · [Crédits](NOTICE.md)
+
+La version 28 réserve une bande au premier plan, améliore une sélection de textures de près et partage le marquage de départ des rayons. Le niveau 17 illustre le nouveau compromis entre la taille du décor et celle du garde.
+
+![27 à gauche et 28 à droite au pas 12 265](docs/images/citadel28.png)
+
 # Citadel 27 · Neo Geo AES et MVS
 
 [Résultats et limites](docs/Tests-27.md) · [API Rust](docs/IR68-27.md) · [Compilation](docs/Compilation.md) · [Commandes](Jouer.md) · [Crédits](NOTICE.md)

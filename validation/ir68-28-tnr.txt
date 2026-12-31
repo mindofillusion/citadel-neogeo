@@ -1,0 +1,72 @@
+5580 small + 400 close views checked. Previous atlas compared: False
+4096 contact tiles verified in both directions 26653 references
+96 compact walk frames and cartridge C data verified
+262144 groups, two centered modes and 160 scaled actor frames verified
+150047 of 199065 nonuniform groups retain both original neighbours
+All 262144 previous tiles checked, 3240 groups upgraded
+test result: ok. 38 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Ran 4 tests in 0.001s
+OK
+Ran 8 tests in 2.787s
+OK
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Ran 3 tests in 0.295s
+OK
+test result: ok. 368 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 122 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.42s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Ran 6 tests in 0.001s
+OK
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Ran 24 tests in 0.088s
+OK
+OK camera 320 x 224, mouvements et plan proche
+OK transform_xyz, tables, code, repli et relocations
+Ran 8 tests in 0.001s
+OK
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Ran 4 tests in 0.070s
+OK
+Ran 5 tests in 0.015s
+OK
+Ran 8 tests in 0.001s
+OK
+Ran 4 tests in 0.000s
+OK
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Ran 11 tests in 0.499s
+OK
+Thu Dec 31 17:56:23 CET 2026
+VERIFIED
+........
+----------------------------------------------------------------------
+Ran 8 tests in 0.001s
+
+OK
+1700 refreshes, peak 96 active sprites, foreground used 59
+338 complete back pages {0: 632, 1: 16704, 2: 1776, 3: 2470, 4: 50}
+48 views, continuous actor and impact checked
+clip27 [(187, 10, 4095), (188, 10, 4095), (189, 10, 4095), (190, 10, 4095), (191, 10, 4095)]
+clip28 [(187, 12, 4095), (188, 12, 4095), (189, 12, 4095), (190, 12, 4095), (191, 12, 4095), (193, 12, 4095)]
+phase boundary 9 2655 460 465 complete 460
+phase boundary 9 2700 460 455 complete 455
+phase boundary 9 2974 455 450 complete 450
+version;poses;level;span;changes;rgb_fps;windows;slow_ticks;slow_rgb;moving;slow_moving;min_moving;first_worst;min_ticks;max_gap
+27;3701;9;9308;3618;23.0053;9249;217;754;8557;217;20;6616;20;10
+28;3701;9;9308;3618;23.0053;9249;216;753;8557;216;20;6616;20;10
+27;25744;17;64429;25676;23.5864;64370;20;75;64315;23;20;7284;20;10
+28;25744;17;64405;25676;23.5952;64346;19;74;64291;22;20;7281;20;10
+
+{'compared_steps': 349, 'different_views': 151, 'native_refreshes': 900, 'film_frames': 1736, 'hold': [12265, 12336], 'different_pixels_at_12265': 6630, 'different_pixels_at_12336': 1883}
+stream|codec_name=h264|width=1280|height=608|avg_frame_rate=15625/264|duration=29.331456|nb_frames=1736
+stream|codec_name=aac|avg_frame_rate=0/0|duration=29.331000|nb_frames=1376
+wolfbase aes ok
+wolfbase mvs ok
+wolfbase ion ok
+wolf28 aes ok
+wolf28 mvs ok
+wolf28 ion ok
+11 identical before/after pairs

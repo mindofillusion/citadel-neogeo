@@ -1,3 +1,9 @@
+# Citadel 28 · Neo Geo AES and MVS
+
+This build reserves one foreground strip, adds selected close wall details and shares the starting cell mark across rays. [Results and limitations](docs/Tests-28.md) · [IR68 API](docs/IR68-28.md) · [Build guide](docs/Compilation.md)
+
+![Level 17, builds 27 and 28](docs/images/citadel28.png)
+
 # Citadel 27 · Neo Geo AES and MVS
 
 Adaptive guard strips, compact wall textures and verified grid traversal. [Results and limitations](docs/Tests-27.md) · [IR68 API](docs/IR68-27.md) · [Build guide](docs/Compilation.md)
