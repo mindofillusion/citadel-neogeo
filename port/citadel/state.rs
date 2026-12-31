@@ -88,7 +88,7 @@ struct Race {
     // Champs en fin de structure pour conserver les offsets publiés.
     plane_pose: [u32;2],
     wall_pose: [u32;2],
-    previous_span: u16,
+    pace_credit: u16,
 }
 const _: () = {
     assert!(core::mem::offset_of!(Race, auto_arm) == 408);

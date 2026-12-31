@@ -78,3 +78,60 @@ mod pairs {
         }
     }
 }
+
+/// Cadence de deux vues pour cinq retours. Partir de zéro au chargement.
+/// Chaque crédit autorise une vue courte (deux retours). Attendre que le
+/// calcul et les transferts soient terminés avant de consulter cette fonction.
+#[inline(always)]
+pub fn ready_5_2(elapsed: u16, credit: u16) -> bool {
+    elapsed >= 3 || (elapsed == 2 && credit != 0)
+}
+
+/// Appeler une seule fois après acceptation de la vue. Deux vues longues
+/// consécutives peuvent être compensées, sans accumuler de dette pendant
+/// une pause ou un chargement. Zéro après une réinitialisation de la scène.
+#[inline(always)]
+pub fn after_5_2(elapsed: u16, credit: u16) -> u16 {
+    if elapsed < 3 {
+        if credit == 0 { 0 } else { credit - 1 }
+    } else if credit == 0 { 1 } else { 2 }
+}
+
+#[cfg(test)]
+mod pacing_5_2 {
+    use super::*;
+    #[test]
+    fn short_frames_require_a_credit() {
+        for c in 0..=2 {
+            assert!(!ready_5_2(0,c));
+            assert!(!ready_5_2(1,c));
+            assert_eq!(ready_5_2(2,c), c!=0);
+            assert!(ready_5_2(3,c));
+        }
+    }
+
+    #[test]
+    fn stalls_cannot_trigger_unbounded_catchup() {
+        let mut c = 0;
+        for dt in [3, 3, 3, u16::MAX, 2, 2] {
+            assert!(ready_5_2(dt,c));
+            c=after_5_2(dt,c);
+            assert!(c<=2);
+        }
+        assert!(!ready_5_2(2,c));
+    }
+
+    #[test]
+    fn all_short_and_long_sequences_stay_on_budget() {
+        for pattern in 0..4096 {
+            let (mut c,mut total)=(0,0);
+            for j in 0..12 {
+                let dt=if pattern & (1<<j)!=0 && ready_5_2(2,c) {2} else {3};
+                c=after_5_2(dt,c);
+                total+=dt;
+                assert!(total*2 >= 5*(j+1)+c);
+                assert!(c<=2);
+            }
+        }
+    }
+}

@@ -16,7 +16,7 @@ def total(rows, field):
 def rate(row):
     return int(row['rgb_changes'])*15625/(264*int(row['refreshes']))
 
-for label in ['original18','ir68-18','ir68-19','ir68-20']:
+for label in ['original18','ir68-18','ir68-19','ir68-20','ir68-21']:
     data = read(label+'-aes.csv')
     assert data == read(label+'-mvs.csv')
     windows = read(label+'-windows.csv')
@@ -31,6 +31,10 @@ for label in ['original18','ir68-18','ir68-19','ir68-20']:
     elif label == 'ir68-20':
         compare(previous, data)
         print('Matching 19 and 20 BGR sequences for all levels.')
+        previous = data
+    elif label == 'ir68-21':
+        compare(previous, data)
+        print('Matching 20 and 21 BGR sequences for all levels.')
     metrics(data, windows)
     changes = total(data,'rgb_changes')
     refresh = total(data,'refreshes')

@@ -4,8 +4,8 @@ set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 kit=$(realpath "${IR68_KIT:?Set IR68_KIT to the installed Linux toolchain}")
 ir=$(realpath "${IR68_REPO:?Set IR68_REPO to the IR68 source checkout}")
-version=${1:-20}
-case "$version" in 18|19|20) ;; *) echo "Use 18, 19 or 20" >&2; exit 2 ;; esac
+version=${1:-21}
+case "$version" in 18|19|20|21) ;; *) echo "Use 18, 19, 20 or 21" >&2; exit 2 ;; esac
 expected=73d962b97e67491394afe46ae8df6d2de7923fad
 [[ $(git -C "$ir" rev-parse HEAD) = "$expected" ]] || { echo "IR68 $expected required" >&2; exit 1; }
 for f in sysroot/usr/bin/rustc lab/IR68/libcore-m68k.rmeta lab/IR68/libcompiler_builtins-m68k.rmeta vasmm68k_mot tmp/core/m68k tmp/bench63/ops.o tmp/cpu.o tmp/ir68-as/usr/bin/m68k-linux-gnu-as tmp/ir68-as/usr/bin/m68k-linux-gnu-objdump; do
@@ -15,12 +15,19 @@ unset CITADEL_ZIP IR68_FPS_GENERIC PYTHONOPTIMIZE IR68_SRET_LIBS
 export IR68_KIT="$kit" RUSTC_BOOTSTRAP=1
 export IR68_M68K_INCLUDE="$kit/tmp/core/m68k" IR68_M68K_CPU="$kit/tmp/cpu.o" IR68_M68K_OPS="$kit/tmp/bench63/ops.o"
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
-out=$(mktemp -d /tmp/citadel-"$version".XXXXXXXX)
+out=$(mktemp -d "${CITADEL_BUILD_ROOT:-/tmp}/citadel-$version.XXXXXXXX")
 echo "Build directory: $out"
 cd "$out"
 git -C "$ir" archive "$expected:neogeo" | tar -xf -
 cp -R "$root/port/." port/
-if [[ $version != 20 ]]; then
+if [[ $version != 21 ]]; then
+    cp "$root"/reference/20/{state,main}.rs port/citadel/
+    cp "$root"/reference/20/cadence.rs port/ir68_fps/
+    for f in fps68.s fps68.py test_fps68.py; do
+        git -C "$ir" show "$expected:neogeo/port/ir68_codegen/$f" > "port/ir68_codegen/$f"
+    done
+fi
+if [[ $version == 18 || $version == 19 ]]; then
     cp "$root"/reference/19/* port/citadel/
     # Historical builds use the original indexed wall transfer in the pinned kit.
     git -C "$ir" show "$expected:neogeo/port/ir68_codegen/indexed68.s" > port/ir68_codegen/indexed68.s

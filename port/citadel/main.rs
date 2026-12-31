@@ -146,7 +146,7 @@ unsafe fn load(s: &mut Race) {
         s.fire = 0;
         s.items = 0;
         s.tick = 0;
-        s.previous_span = 0;
+        s.pace_credit = 0;
         s.phase = 0;
         s.down = 0;
         s.press = 0;
@@ -358,10 +358,10 @@ pub unsafe extern "C" fn ir68_frame() {
     }
     if s.phase == 3 {
         let elapsed = word(0x100200).wrapping_sub(word(0x100222));
-        if !ir68_fps::cadence::pair_ready(s.tick, elapsed, s.previous_span) {
+        if !ir68_fps::cadence::ready_5_2(elapsed, s.pace_credit) {
             return;
         }
-        s.previous_span = if s.tick == 0 {0} else {elapsed};
+        s.pace_credit = if s.tick == 0 {0} else {ir68_fps::cadence::after_5_2(elapsed, s.pace_credit)};
         display::present();
         s.tick += 1;
         s.phase = 0;

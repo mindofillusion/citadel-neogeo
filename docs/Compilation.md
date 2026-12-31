@@ -1,27 +1,30 @@
-# Citadel 20 · Compilation et tests
+# Citadel 21 · Compilation et tests
 
-La [procédure de construction](#environnement-de-compilation) utilise le même kit Linux que les versions 18 et 19. Le dépôt fournit les données de travail nécessaires au jeu. Les BIOS et la chaîne croisée restent externes.
+Les BIOS et la chaîne croisée restent externes. Le code de la 21 est fourni sous forme de modules pour la révision épinglée d’IR68. Le [guide de la grille](Grille-21.md) décrit leur intégration et les tests du compilateur.
 
-## Reproduire la version 20
+## Reproduire la version 21
 
 Une fois les variables `IR68_REPO` et `IR68_KIT` définies comme indiqué ci-dessous, lancer depuis la racine du dépôt.
 
 ```bash
-bash tools/build.sh 20
+bash tools/build.sh 21
 ```
 
-Le script extrait la révision publique épinglée, copie les modules de la livraison puis vérifie la ROM par SHA-256. Utiliser 18 ou 19 à la place de 20 pour restaurer le code du jeu et le transfert de murs propres à ces versions. Les trois numéros de version ont été recompilés et vérifiés. Les sources et les contrôles supplémentaires restent locaux à cette distribution.
+Le script extrait la révision publique, copie les modules de la livraison puis vérifie la ROM par SHA-256. Les arguments 18, 19 et 20 restaurent les anciens parcours et la cadence de chaque version. Les quatre ROM sont contrôlées par le [manifeste](../SHA256SUMS.txt). La variable facultative `CITADEL_BUILD_ROOT` désigne un répertoire existant où créer la construction temporaire. Par défaut, le script utilise `/tmp`.
 
-Les [données de rejeu de la 19](https://github.com/mindofillusion/citadel-neogeo/releases/download/C19-73d962b/Citadel-Replay.zip) servent aux trois versions. Avec l’option `full`, la 20 compare également les deux traces AES/MVS et les empreintes des 21 séquences de la 19. L’outil [qualify.py](../tools/qualify.py) signale séparément l’objectif historique de la 18. Pour le rendre bloquant, relancer le contrôle dans ce mode.
+Le mode `full` de la [suite de tests](#tests) emploie les mêmes commandes de jeu pour les deux BIOS. Pour la 21, il exige les images et les poses de la 20, puis vérifie les seuils de la 18 initiale et recompilée. Les rapports du [comparateur](../tools/qualify.py) utilisent les fractions exactes. Conserver les fichiers CSV complets des campagnes pour les contrôles ci-dessous. Le nom `$build` indique le dossier imprimé au début de la construction.
 
 ```bash
-python3 tools/qualify.py "$build/tmp/ir68_fps" --require-18
+python3 tools/test_qualify.py
+python3 tools/qualify.py "$build/tmp/ir68_fps" --version 21 --require-18 --require-rebuilt-18
+python3 tools/report.py
 ```
 
-Pour reconstruire le rapport interactif, utiliser les dossiers des campagnes AES enregistrées. Chaque dossier doit contenir `display.frames.csv`.
+Pour la vidéo et le graphique, fournir des chemins absolus. Créer le répertoire de sortie au préalable. FFmpeg avec libass, libx264 et DejaVu Sans est nécessaire pour la vidéo. Utiliser une construction de la 21 avec les commandes de rejeu installées par la suite de tests. Chacun des quatre dossiers AES contient le fichier `display.frames.csv`.
 
 ```bash
-python3 tools/dashboard.py "$aes18" "$aes19" "$aes20" Cadence.html
+bash tools/compare_video.sh "$build" "$rom20" "$dest"
+python3 tools/dashboard.py "$aes18" "$aes19" "$aes20" "$aes21" "$dest/Cadence-18-21.html"
 ```
 
 ## Environnement de compilation
@@ -45,11 +48,10 @@ git clone https://github.com/mindofillusion/ir68.git ../ir68-citadel
 export IR68_REPO="$(realpath ../ir68-citadel)"
 git -C "$IR68_REPO" checkout --detach 73d962b97e67491394afe46ae8df6d2de7923fad
 export IR68_KIT=/path/to/installed/ir68
-bash tools/build.sh 19
-bash tools/build.sh 18
+bash tools/build.sh 21
 ```
 
-Chaque invocation crée un répertoire neuf sous `/tmp`. Le script extrait les sources de la révision indiquée, ajoute les fichiers de ce dépôt, compile, contrôle les accès vidéo et vérifie le SHA-256 de la ROM. Pour la 18 il applique en plus les sources de [reference/18](../reference/18). Les deux versions utilisent les correctifs locaux du générateur. Le contrôle final attend les sources de la livraison. Une modification volontaire du jeu peut produire une autre empreinte.
+Chaque invocation crée un répertoire neuf. Le script extrait les sources de la révision indiquée, ajoute les fichiers de ce dépôt, compile, contrôle les accès vidéo et vérifie le SHA-256 de la ROM. Pour la 18 il applique en plus les sources de [reference/18](../reference/18). Les sources de la 20 sont restaurées depuis [reference/20](../reference/20) pour les fonctions qui ont changé en 21. Le contrôle final attend les sources de la livraison. Une modification volontaire du jeu peut produire une autre empreinte.
 
 Each build prints its own **Build directory** and ROM path. The final checksum enforces a byte-for-byte match with this release. Your development edits may intentionally fail that last check.
 
@@ -73,4 +75,4 @@ Les traces restent dans `$build/tmp/ir68_fps`. Pour comparer deux campagnes int�
 python3 port/citadel/chain_check.py --sampled /path/to/first/tmp/ir68_fps/fullaes tmp/ir68_fps/fullaes 21
 ```
 
-[Résultats de référence / Reference results](Tests.md) · [Guide du moteur](Rendu.md)
+[Bilan 21](Tests-21.md) · [Bilan 20](Tests-20.md) · [Bilans 18 et 19](Tests.md) · [Guide du moteur](Grille-21.md)

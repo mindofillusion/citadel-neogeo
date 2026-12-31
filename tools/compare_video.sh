@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # From a fresh campaign-capable build, with Citadel-Replay.zip already extracted.
-# Usage: bash tools/compare_video.sh BUILD20 PATH_TO_19.neo OUTPUT_DIRECTORY
+# Usage: bash tools/compare_video.sh BUILD21 PATH_TO_20.neo OUTPUT_DIRECTORY
 set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 build=$(realpath "${1:?build directory}")
@@ -13,15 +13,15 @@ cd "$build"
 source env.sh
 d=tmp/ir68_fps
 test -e "$d/work07/campaign/run.csv"
-test ! -e "$d/clip19"
 test ! -e "$d/clip20"
+test ! -e "$d/clip21"
 export IR68_CONTINUE=JCYC6R3W22DF3F2C29K4 IR68_CHAIN_UNTIL=17 IR68_CHAIN_REPLAY=work07/campaign
 unset IR68_REPLAY IR68_TRIALS PYTHONOPTIMIZE
-for num in 19 20; do
-    if [[ $num = 19 ]]; then
-        export IR68_GAME="$reference" IR68_REELS=30940-31540,32880-33480
+for num in 20 21; do
+    if [[ $num = 20 ]]; then
+        export IR68_GAME="$reference" IR68_REELS=30830-31430,32750-33350
     else
-        export IR68_GAME="$build/$d/demo.neo" IR68_REELS=30830-31430,32750-33350
+        export IR68_GAME="$build/$d/demo.neo" IR68_REELS=30815-31415,32700-33300
     fi
     hash=$(awk -v name="Citadel-$num-IR68.neo" '$2==name{print $1}' "$root/SHA256SUMS.txt")
     [[ $(sha256sum "$IR68_GAME" | cut -d' ' -f1) = "$hash" ]]

@@ -25,7 +25,7 @@ def label(a,b,x,y,value,size=26,color='F7F9FA'):
     return (f'Dialogue: 0,{stamp(a)},{stamp(b)},Label,,0,0,0,,'
             f'{{\\pos({x},{y})\\fs{size}\\1c&H{color[4:]}{color[2:4]}{color[:2]}&}}{value}\n')
 def make():
-    left,right=load(19),load(20)
+    left,right=load(20),load(21)
     n=460
     sub="""[Script Info]
 ScriptType: v4.00+
@@ -37,7 +37,7 @@ Style: Label,DejaVu Sans,26,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
-    sub+=label(0,2*n,23,17,'CITADEL 19',30)+label(0,2*n,663,17,'CITADEL 20',30,'6BF5D9')
+    sub+=label(0,2*n,23,17,'CITADEL 20',30)+label(0,2*n,663,17,'CITADEL 21',30,'6BF5D9')
     sub+=label(0,2*n,23,531,'NIVEAU 17     /     AES     /     12 MHz',22,'D9E5F4')
     sub+=label(0,2*n,671,531,'Cadence visible sur 60 rafraîchissements',22,'D9E5F4')
     starts=[]
@@ -54,7 +54,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             csvrows.append([j+1,i]+[int(d[k][p]) for d,p in zip([left,right],pair) for k in [4,1,2]])
         for side,(data,base) in enumerate(zip((left,right),start)):
             ids=[base+i for i,b in enumerate(data[3][base:base+n]) if b]
-            print(j+1,19+side,'changes',len(ids)-1,'slow windows',int((data[2][base:base+n]<=20).sum()),'start',base)
+            print(j+1,20+side,'changes',len(ids)-1,'slow windows',int((data[2][base:base+n]<=20).sum()),'start',base)
             times=data[2][base:base+n]
             boundaries=[0]+[k for k in range(1,n) if times[k-1]!=times[k]]+[n]
             for a,b in zip(boundaries,boundaries[1:]):
@@ -67,13 +67,13 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                     assert np.array_equal(left[0][p],right[0][q]), (p,q)
         starts.append(start)
     Path('cadence.ass').write_text(sub)
-    with (out/'Comparatif-19-20.csv').open('w') as f:
-        writer=csv.writer(f,delimiter=';')
-        writer.writerow(['scene','image','vbl19','tick19','changes60_19','vbl20','tick20','changes60_20'])
+    with (out/'Comparatif-20-21.csv').open('w') as f:
+        writer=csv.writer(f,delimiter=';',lineterminator='\n')
+        writer.writerow(['scene','image','vbl20','tick20','changes60_20','vbl21','tick21','changes60_21'])
         writer.writerows(csvrows)
     command=['ffmpeg','-loglevel','error','-y','-f','rawvideo','-framerate','15625/264','-pix_fmt','rgb24',
              '-s','640x224','-i','-','-vf','scale=1280:448:flags=neighbor,pad=1280:576:0:64:color=0x0B1522,ass=cadence.ass,format=yuv420p',
-             '-an','-c:v','libx264','-threads','3','-preset','veryfast','-crf','15','-movflags','+faststart',str(out/'Citadel-19-20.mp4')]
+             '-an','-c:v','libx264','-threads','3','-preset','veryfast','-crf','15','-movflags','+faststart',str(out/'Citadel-20-21.mp4')]
     with subprocess.Popen(command,stdin=subprocess.PIPE) as proc:
         for a,b in starts:
             for i in range(n):

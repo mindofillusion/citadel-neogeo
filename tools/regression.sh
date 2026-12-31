@@ -56,6 +56,11 @@ for file in display.csv display.frames.csv windows.csv; do
 done
 if [[ -f "$d/plan_uv5.bin" ]]; then
     python3 "$root/tools/test_qualify.py"
-    python3 "$root/tools/qualify.py" "$d"
+    args=(--version 20)
+    if [[ -f "$build/Citadel-21-IR68.neo" ]]; then
+        cmp "$build/Citadel-21-IR68.neo" "$d/demo.neo"
+        args=(--version 21 --require-18 --require-rebuilt-18)
+    fi
+    python3 "$root/tools/qualify.py" "$d" "${args[@]}"
 fi
 echo VERIFIED

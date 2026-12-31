@@ -1,0 +1,63 @@
+test result: ok. 38 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+Ran 8 tests in 7.878s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Ran 3 tests in 0.315s
+test result: ok. 361 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 104 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Ran 6 tests in 0.000s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+Ran 24 tests in 0.554s
+Ran 8 tests in 0.001s
+Ran 4 tests in 0.058s
+Ran 8 tests in 0.001s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Ran 9 tests in 0.396s
+VERIFIED
+Ran 8 tests in 0.001s
+292864 rays checked, 0 mismatches
+262592 rays checked, 0 mismatches
+260 rays checked, 0 mismatches
+90752 rays checked, 0 mismatches
+637 poses communes, cartes et rayons identiques
+22;sortie;1528;3820;23.674;764;764;0;3;24;230;18;0
+23;sortie;2863;7158;23.673;1431;1432;0;3;24;60;30;0
+22;sortie;1528;3820;23.674;764;764;0;3;24;230;18;0
+25;sortie;2119;5303;23.65;1054;1065;0;3;21;170;21;0
+23;sortie;2863;7158;23.673;1431;1432;0;3;24;60;30;0
+24;sortie;6858;17145;23.674;3429;3429;0;3;23;415;51;0
+25;sortie;2119;5303;23.65;1054;1065;0;3;21;170;21;0
+26;sortie;2660;6650;23.674;1330;1330;0;3;24;530;76;0
+26;sortie;2660;6650;23.674;1330;1330;0;3;24;530;76;0
+24;sortie;6858;17145;23.674;3429;3429;0;3;23;415;51;0
+VERIFIED
+VERIFIED
+REJECTED 11 invalid inventories
+VERIFIED
+VERIFIED
+262144 wall tiles verified
+35840 UV5 descriptors checked against UV4
+aes 700 refreshes, 181 poses, 392000 VRAM words verified
+REJECTED 11 invalid inventories
+VERIFIED
+VERIFIED
+262144 wall tiles verified
+35840 UV5 descriptors checked against UV4
+mvs 700 refreshes, 181 poses, 392000 VRAM words verified
+22;sortie;1618;4045;23.674;809;809;0;3;24;205;19;0
+22;sortie;1618;4045;23.674;809;809;0;3;24;205;19;0
+23;sortie;2863;7158;23.673;1431;1432;0;3;24;60;30;0
+24;sortie;6858;17145;23.674;3429;3429;0;3;23;415;52;0
+23;sortie;2863;7158;23.673;1431;1432;0;3;24;60;30;0
+25;sortie;2090;5230;23.652;1040;1050;0;3;21;190;20;0
+25;sortie;2090;5230;23.652;1040;1050;0;3;21;190;20;0
+24;sortie;6858;17145;23.674;3429;3429;0;3;23;415;52;0
+26;sortie;2660;6650;23.674;1330;1330;0;3;24;530;76;0
+26;sortie;2660;6650;23.674;1330;1330;0;3;24;530;76;0
+21;sortie;15588;38970;23.674;7794;7794;0;3;23;410;144;6
+21;sortie;15588;38970;23.674;7794;7794;0;3;23;410;144;6
+VERIFIED
+aes
+BURST [0, 170, 378, 121] 1289 0 {0, 1, 2, 3, -1, -4, -3, -2} 397 10
+mvs
+BURST [0, 170, 378, 121] 1289 0 {0, 1, 2, 3, -1, -4, -3, -2} 397 10

@@ -20,7 +20,7 @@ Chaque fenêtre couvre 60 retours vidéo à 15 625 / 264 Hz et avance d’un ret
 | 19 | 18,74 | 25 | 28 | 27 |
 | 20 | 19,73 | 409 | 1 734 | 528 |
 
-La baisse de 68,3 % porte presque entièrement sur les fenêtres à 19,73 ips. Sous 19,7 ips, les comptes passent de 32 à 31. L’objectif historique de la 18 initiale, 478 / 511 987, échoue encore. Le test strict `--require-18` le signale. La 18 recompilée est un second repère, légèrement plus exigeant.
+La baisse de 68,3 % porte presque entièrement sur les fenêtres à 19,73 ips. Sous 19,7 ips, les comptes passent de 32 à 31. L’objectif historique de la 18 initiale, 478 / 511 987, échoue encore. Le test strict `--version 20 --require-18` le signale. La 18 recompilée est un second repère, légèrement plus exigeant.
 
 ## Effet des optimisations
 
@@ -37,10 +37,10 @@ Le niveau 9 en conserve 195 contre 317 en 19. Les niveaux 12 et 20 reculent lég
 
 ## Reproduire les mesures
 
-Suivre la [procédure de compilation et de rejeu](Compilation.md). Pour relire les tableaux livrés, lancer `python3 tools/report.py`. Pour recréer le graphique interactif avec Python et NumPy, donner dans l’ordre les trois dossiers de captures contenant chacun `display.frames.csv`.
+Suivre la [procédure de compilation et de rejeu](Compilation.md). Pour relire les tableaux livrés, lancer `python3 tools/report.py`. Pour recréer le graphique interactif avec Python et NumPy, donner dans l’ordre les quatre dossiers de captures de la distribution 21 contenant chacun `display.frames.csv`.
 
 ```bash
-python3 tools/dashboard.py "$build18/tmp/ir68_fps/fullaes" "$build19/tmp/ir68_fps/fullaes" "$build20/tmp/ir68_fps/fullaes" Cadence-18-19-20.html
+python3 tools/dashboard.py "$build18/tmp/ir68_fps/fullaes" "$build19/tmp/ir68_fps/fullaes" "$build20/tmp/ir68_fps/fullaes" "$build21/tmp/ir68_fps/fullaes" Cadence-18-21.html
 ```
 
 [Utiliser les fonctions Rust et les contrôles du compilateur](Rendu.md) · [Détail des deux extraits vidéo](../validation/clip-19-20.csv)

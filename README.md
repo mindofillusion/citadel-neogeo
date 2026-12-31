@@ -1,10 +1,10 @@
-# Citadel 20 · Local build
+# Citadel 21 · Neo Geo AES et MVS
 
-**[Résultats de la 20](docs/Tests-20.md)** · [Rendu et cadence](docs/Rendu.md) · [Compiler et vérifier](docs/Compilation.md) · [Commandes](Jouer.md) · [Crédits](NOTICE.md)
+[Résultats et limites](docs/Tests-21.md) · [Utiliser la bibliothèque Rust](docs/Grille-21.md) · [Compilation et tests](docs/Compilation.md) · [Commandes](Jouer.md) · [Crédits](NOTICE.md)
 
-La version 20 reprend les images de Citadel 19. Elle prépare les coordonnées des textures à la compilation, réutilise les attributs des tuiles dans chaque page de mémoire vidéo et ajuste l’attente entre deux vues. Le banc de test compare les images avant compression, en supprimant uniquement les répétitions immédiates. Les liens de téléchargement de la section suivante concernent les versions publiques 18 et 19.
+Cette version locale conserve les textures de la 20. IR68 prépare les deux adresses de face de chaque rayon avant de parcourir la grille et évite le traitement des métadonnées nulles. Le jeu répartit les présentations sur les retours vidéo disponibles. Avec le kit installé, lancer `bash tools/build.sh 21`. Les liens publics ci-dessous renvoient toujours aux versions 18 et 19.
 
-**English.** This local build keeps the 19 renderer's image sequence. Run `bash tools/build.sh 20` with the installed IR68 toolchain. The download links below refer to the public 18 and 19 releases.
+[Travaux de la 20](docs/Tests-20.md) · [Plans UV5 et affichage des murs](docs/Rendu.md)
 
 ---
 
