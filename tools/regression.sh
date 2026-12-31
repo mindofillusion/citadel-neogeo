@@ -20,7 +20,11 @@ export PATH="$kit/tmp/ir68-as/usr/bin:$PATH" PYTHONPATH="$kit/lab/work/nas25:$ki
 source env.sh
 d=tmp/ir68_fps
 g=port/citadel
-if [[ -f "$build/Citadel-23-IR68.neo" ]]; then
+if [[ -f "$build/Citadel-24-IR68.neo" ]]; then
+    cmp "$build/Citadel-24-IR68.neo" "$d/demo.neo"
+    python3 "$root/tools/check_billboards.py" "$d"
+    python3 "$root/tools/check_relief24.py" "$d"
+elif [[ -f "$build/Citadel-23-IR68.neo" ]]; then
     cmp "$build/Citadel-23-IR68.neo" "$d/demo.neo"
     python3 "$root/tools/check_billboards.py" "$d"
 elif [[ -f "$build/Citadel-22-IR68.neo" ]]; then
@@ -61,7 +65,11 @@ done
 for file in display.csv display.frames.csv windows.csv; do
     cmp "$d/fullaes/$file" "$d/fullmvs/$file"
 done
-if [[ -f "$build/Citadel-23-IR68.neo" ]]; then
+if [[ -f "$build/Citadel-24-IR68.neo" ]]; then
+    python3 "$root/tools/test_qualify.py"
+    python3 "$root/tools/test_qualify23.py"
+    python3 "$root/tools/qualify24.py" "$d"
+elif [[ -f "$build/Citadel-23-IR68.neo" ]]; then
     python3 "$root/tools/test_qualify.py"
     python3 "$root/tools/test_qualify23.py"
     python3 "$root/tools/qualify23.py" "$d"

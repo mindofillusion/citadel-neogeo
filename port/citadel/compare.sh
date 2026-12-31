@@ -10,13 +10,14 @@ sed 's|tmp/ir68_fps|tmp/ir68_fps_ref|g' $g/build.sh >$j/build.sh
 IR68_FPS_GENERIC=1 bash $j/build.sh quick >$j/build.log 2>&1 || { tail $j/build.log;exit 1; }
 cp $j/demo.neo $d/ref.neo
 
+python3 "$g/pair_core.py" "$d/paircore"
 for m in orig optimized;do
  r=ref.neo; if test $m = optimized;then r=results/cart.neo;fi
-(cd lab/work/audio29; PYTHONPATH=$PWD:$PYTHONPATH IR68_GAME=$r python3 "$SER5DIR"/$g/play.py aes 0 4300 $m route fire audit pair-complete) >$d/$m.log 2>&1 || { tail $d/$m.log;exit 1; }
+(cd lab/work/audio29; PYTHONPATH=$SER5DIR/$d/paircore:$PWD:$PYTHONPATH IR68_PAIR_PATH="$SER5DIR/$d/$m/geometry.bin" IR68_GAME=$r python3 "$SER5DIR"/$g/play.py aes 0 4300 $m route fire audit pair-complete) >$d/$m.log 2>&1 || { tail $d/$m.log;exit 1; }
 tail -3 $d/$m.log
 done
 
-$d/verify $d/orig/verify.bin $d/optimized/verify.bin
+$d/verify $d/orig/verify.bin $d/optimized/verify.bin $d/orig/geometry.bin $d/optimized/geometry.bin
 python3 $g/pixels.py $d/orig $d/optimized >$d/results/pair.csv
 python3 $g/compare.py $d/orig $d/optimized >$d/results/same.csv
 cat $d/results/pair.csv

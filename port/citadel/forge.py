@@ -40,6 +40,12 @@ def build(raw,src,out,pal=None):
         k=i*65536*128
         atlas[k:k+len(page)]=page
         banks.append(len(page)//128)
+    enemies=Path('actor_zoom.bin').read_bytes()
+    assert len(enemies)==20480*128
+    for b in range(2):
+        k=(b*65536+55296)*128
+        assert banks[b]<=55296
+        atlas[k:k+10240*128]=enemies[b*10240*128:(b+1)*10240*128]
     ids=Path('wall_map.bin').read_bytes()
     if len(ids)!=524288:raise ValueError("taille des indices")
     # Les deux surfaces du dernier thème sont inversées pour placer le plafond périodique en fin de liste.

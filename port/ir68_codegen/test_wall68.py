@@ -18,6 +18,9 @@ class WallKernel(unittest.TestCase):
         cls.src=obj.contents(cls.idx)
         if hashlib.sha256(cls.src).hexdigest() in indexed68.DIGESTS:
             wall=indexed68
+        import centered68
+        if hashlib.sha256(cls.src).hexdigest() in centered68.DIGESTS:
+            wall=centered68
         with tempfile.TemporaryDirectory() as td:
             out=Path(td)/'wall.bin'
             subprocess.run([os.environ.get('IR68_VASM','./vasmm68k_mot'),'-quiet',

@@ -38,6 +38,8 @@ def check(root,folder,ref,uv4=False):
             cart = hashlib.sha256(src.read()).hexdigest()
         projected = cart == 'c2f87077b0ae617808e8ae23668549d1966e31632190963837b15977ae317155' or cart == '0594ee6fe753ba70adaafea076f08f218a06073550994c99c555631902a71679'
         reference = 'projected-ends.sha256' if projected else 'uv4-ends.sha256'
+        if cart == '6df99c1cf276705ceeafd2fe4dce7251c4661c35941e561cd2989b6fa1b1af55':
+            reference = 'centered-ends.sha256'
         records=Path(__file__).with_name(reference).read_text().splitlines()
         hashes={line.split()[1]:line.split()[0] for line in records}
         assert len(hashes)==21

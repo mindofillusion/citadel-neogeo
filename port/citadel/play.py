@@ -17,6 +17,7 @@ from display_trace import DisplayTrace
 trace_display = DisplayTrace(r) if 'display-trace' in sys.argv else None
 log=(r/'run.csv').open('w')
 out=(r/'play.rgb').open('wb')
+memory=(r/'vbl.bin').open('xb') if 'video-memory' in sys.argv else None
 snd=(r/'play.pcm').open('wb')
 log.write("frame;key;vbl;calls;mode;level;x;y;angle;phase;tick;hp;ammo;kills;exit;theme;gun;cards;fire;hurt;extras\n")
 pixels=(r/'sequence.csv').open('w') if 'fingerprint' in sys.argv else None
@@ -621,6 +622,9 @@ for j in range(length+800):
  if 'trace' not in sys.argv and t>=capture_from and (not ranges or any(begin<=t<end for begin,end in ranges)):
   p=C.string_at(ptr+24*1280,224*1280)
   rgb=np.frombuffer(p,'u1').reshape(224,320,4)[:,:,2::-1].copy()
+  if memory is not None:
+   memory.write(C.string_at(a,65536))
+   memory.write(C.string_at(d.vram(),69632))
   out.write(rgb.tobytes());snd.write(C.string_at(d.audio25(),d.count25()*2))
  if t+1==length:break
 if burst_test:print("BURST",groups,samples_ok,missed,angles,oldhits,oldblocks)

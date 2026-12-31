@@ -1,4 +1,12 @@
-# Citadel 23 · Neo Geo AES et MVS
+# Citadel 24 · Neo Geo AES et MVS
+
+[Contrôles et limites](docs/Tests-24.md) · [Bibliothèque Rust](port/ir68_fps/SCENE24.md) · [Compiler et vérifier](docs/Compilation.md) · [Commandes](Jouer.md) · [Crédits](NOTICE.md)
+
+Cette révision locale traite les murs vus de près et les silhouettes en combat. Le niveau 17 montre le nouveau zoom centré, le partage des bandes vidéo avec le décor et l’animation qui suit le dernier tir. Comparaison du même pas de simulation dans Geo-Lith à 12 MHz.
+
+![Citadel 23 à gauche et Citadel 24 à droite](docs/images/approche-24.png)
+
+## Citadel 23 · Neo Geo AES et MVS
 
 [Essais et limites](docs/Tests-23.md) · [Intégrer le moteur Rust](docs/Moteur-23.md) · [Compiler et vérifier](docs/Compilation.md) · [Commandes](Jouer.md) · [Crédits](NOTICE.md)
 

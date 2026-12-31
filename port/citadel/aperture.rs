@@ -75,11 +75,7 @@ unsafe fn layer(s: &Race) -> u16 {
                 16
             };
             ((pal + m) << 8)
-                | (if m >= 29 {
-                    32
-                } else {
-                    display::wall_bank(s.theme)
-                })
+                | display::wall_bank(s.theme)
                 | (h.face & 1)
         },
         |v| reg(A, v),

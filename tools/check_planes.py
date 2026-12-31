@@ -9,15 +9,19 @@ from runner import boot, C
 
 d = Path(sys.argv[1])
 assert sys.argv[2] in ('aes', 'mvs')
-raw = np.memmap(d/'raw_c.bin', 'u1', 'r').reshape(-1, 128)
-atlas = np.memmap(d/'atlas.bin', 'u1', 'r').reshape(-1, 128)
-ids = np.fromfile(d/'wall_map.bin', '>u2').astype('i4').reshape(8, 32, 1024)
-for theme in range(8):
-    for material in range(32):
-        bank = 2 if material >= 29 else ((0x93 >> theme) & 1)
-        ix = (theme * 32 + material) * 1024
-        np.testing.assert_array_equal(raw[ix:ix+1024], atlas[65536 * bank + ids[theme, material]])
-print('262144 wall tiles verified')
+if (d/'wall_pixels.bin').exists():
+    from check_relief24 import verify
+    verify(d)
+else:
+    raw = np.memmap(d/'raw_c.bin', 'u1', 'r').reshape(-1, 128)
+    atlas = np.memmap(d/'atlas.bin', 'u1', 'r').reshape(-1, 128)
+    ids = np.fromfile(d/'wall_map.bin', '>u2').astype('i4').reshape(8, 32, 1024)
+    for theme in range(8):
+        for material in range(32):
+            bank = 2 if material >= 29 else ((0x93 >> theme) & 1)
+            ix = (theme * 32 + material) * 1024
+            np.testing.assert_array_equal(raw[ix:ix+1024], atlas[65536 * bank + ids[theme, material]])
+    print('262144 wall tiles verified')
 table = np.fromfile(d/'plan_uv4.bin', '>u2').astype('i4').reshape(256,20,7,2)
 # Compare every packed word independently, not only the poses of the live run.
 if (d/'plan_uv5.bin').exists():

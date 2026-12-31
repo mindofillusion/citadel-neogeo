@@ -24,3 +24,9 @@ const _: () = {
     assert!(262144 + 372 * 132 <= large(0, 0));
     assert!(large(7, 4) + 1024 <= SHOTS);
 };
+
+/// 80 silhouettes de 128 tuiles dans chacune des deux pages des murs.
+#[inline(always)]
+pub fn actor(theme: usize,id:usize)->usize {
+    (theme>>2)*65536+55296+(((theme&3)*20+id-44)<<7)
+}

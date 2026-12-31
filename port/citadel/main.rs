@@ -13,7 +13,7 @@ mod renderer;
 mod rules;
 #[path = "../ir68_fps/strip.rs"]
 mod strip;
-#[path = "../ir68_fps/indexed.rs"]
+#[path = "../ir68_fps/centered.rs"]
 mod wall64;
 #[path = "../ir68_fps/packed.rs"]
 mod ground140;
@@ -132,6 +132,7 @@ unsafe fn load(s: &mut Race) {
         s.fire = 0;
         s.items = 0;
         s.tick = 0;
+        s.fall=ir68_fps::upright::WorldEffect::empty();
         s.pace_credit = 0;
         s.phase = 0;
         s.down = 0;

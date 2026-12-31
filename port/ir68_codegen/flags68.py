@@ -42,7 +42,7 @@ def spills(text):
                 # suivre une réservation de deux octets élargie en MOVEM.L.
                 if re.match(r'^\s*(?:move\.b|movem\.l)\s+%',line) and line.rstrip().endswith('%sp)'):
                     occupied.add(n)
-                if n in addressed and re.match(r'^\s*move\.w\s+%d[0-7],',line):
+                if n in addressed and re.match(r'^\s*move\.[wl]\s+%d[0-7],',line):
                     occupied.add(n)
         conflicts=[n for n in sizes if (n+2 in sizes or n+2 in occupied) and n not in others
                    and len(sizes[n])==2 and byte_end.get(n,-1)<first_spill[n]]
@@ -198,6 +198,7 @@ def scene_2d(ir,args=()):
 def prepare_assembly(text):
     """Séparer les sauvegardes avant d'analyser les indicateurs."""
     clean,changes=spills(text)
+    check_spills(clean)
     asm,branches=protect(clean)
     return asm,changes,branches
 
@@ -246,3 +247,46 @@ def extend_address_words(asm):
     """
     return re.sub(r'(?m)^([ \t]*)ext\.l[ \t]+(%a[0-6])([ \t]*(?:[|;][^\n]*)?)$',
                   r'\1movea.w \2,\2\n\1cmpa.l #0,\2\3', asm)
+
+
+# LLVM m68k may reserve two bytes for an i16 and spill four with MOVEM.L.
+# Within each function, look for a widened spill whose low word is overwritten
+# by a second local before the reload. Report the pattern for review, never
+# silently change offsets on a control-flow join.
+_SPILL24 = re.compile(r'^movem\.l\s+%[da]\d,\s*\((\d+),\s*%sp\)$')
+_FILL24 = re.compile(r'^movem\.l\s+\((\d+),\s*%sp\),\s*%[da]\d$')
+_LOCAL24 = re.compile(r'^(?:move|movem)\.[wl]\s+[^,]+,\s*\((\d+),\s*%sp\)$')
+
+
+def spill_overlaps(assembly):
+    pending = {}
+    fn = ''
+    for number, line in enumerate(assembly.splitlines(),1):
+        op = line.strip()
+        if op.endswith(':') and not op.startswith('.'):
+            fn = op[:-1]
+            pending.clear()
+        if not fn:
+            continue
+        write = _LOCAL24.match(op)
+        if write:
+            at = int(write[1])
+            pending.pop(at,None)
+            if at-2 in pending:
+                pending[at-2][1] = number
+            if _SPILL24.match(op):
+                pending[at] = [number,None]
+        read = _FILL24.match(op)
+        if read:
+            at = int(read[1])
+            start, clobber = pending.get(at,(None,None))
+            if clobber:
+                yield fn,at,start,clobber,number
+
+
+def check_spills(assembly):
+    for name,at,begin,write,end in spill_overlaps(assembly):
+        note = f'IR68 MOVEM.L {name} SP+{at}, lignes {begin}/{write}/{end} : vérifier le recouvrement'
+        if os.getenv('IR68_STRICT_SPILLS') == '1':
+            raise ValueError(note)
+        print(note)

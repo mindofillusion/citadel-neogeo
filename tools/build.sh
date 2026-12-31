@@ -4,12 +4,12 @@ set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 kit=$(realpath "${IR68_KIT:?Set IR68_KIT to the installed Linux toolchain}")
 ir=$(realpath "${IR68_REPO:?Set IR68_REPO to the IR68 source checkout}")
-version=${1:-23}
-case "$version" in 18|19|20|21|22|23) ;; *) echo "Use 18, 19, 20, 21, 22 or 23" >&2; exit 2 ;; esac
+version=${1:-24}
+case "$version" in 18|19|20|21|22|23|24) ;; *) echo "Use 18, 19, 20, 21, 22, 23 or 24" >&2; exit 2 ;; esac
 expected=73d962b97e67491394afe46ae8df6d2de7923fad
 if [[ $version = 22 ]]; then expected=50455cbe94fa46542c88838ec4ae47b7ed9fb3fc; fi
-if [[ $version = 23 ]]; then expected=3e0e78d5a3563fae05b59db1b59747dff1e58b01; fi
-if [[ -f "$ir" && $version = 23 ]]; then
+if [[ $version -ge 23 ]]; then expected=3e0e78d5a3563fae05b59db1b59747dff1e58b01; fi
+if [[ -f "$ir" && $version -ge 23 ]]; then
     [[ $(sha256sum "$ir" | cut -d' ' -f1) = 9c2f0cbd253373c6e8a2dce4b9fa06e8460e406d3d5fac2e9524770fb07f8167 ]] || { echo "Invalid P48 archive" >&2; exit 1; }
 elif [[ -f "$ir" && $version = 22 ]]; then
     [[ $(sha256sum "$ir" | cut -d' ' -f1) = 07f5ff0627090054a0dfad4bb902e89bc070e09d1aab8294775f28ddc377e9d2 ]] || { echo "Invalid P47 archive" >&2; exit 1; }
@@ -32,7 +32,12 @@ else
     git -C "$ir" archive "$expected:neogeo" | tar -xf -
 fi
 cp -R "$root/port/." port/
-if [[ $version != 23 ]]; then
+if [[ $version -le 23 ]]; then
+    cp -R "$root/reference/23/citadel/." port/citadel/
+    cp -R "$root/reference/23/ir68_fps/." port/ir68_fps/
+    cp "$root"/reference/23/*.py port/ir68_codegen/
+fi
+if [[ $version -le 22 ]]; then
     cp -R "$root/reference/22/citadel/." port/citadel/
     cp -R "$root/reference/22/ir68_fps/." port/ir68_fps/
 fi

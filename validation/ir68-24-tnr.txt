@@ -1,0 +1,56 @@
+5580 small + 400 close views checked. Previous atlas compared: False
+262144 groups including both zoom views and 160 scaled actor frames verified
+test result: ok. 38 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+Ran 4 tests in 0.001s
+Ran 8 tests in 2.345s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Ran 3 tests in 0.316s
+test result: ok. 363 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 109 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Ran 6 tests in 0.001s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Ran 24 tests in 0.087s
+Ran 8 tests in 0.001s
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Ran 4 tests in 0.059s
+Ran 5 tests in 0.014s
+Ran 8 tests in 0.001s
+Ran 4 tests in 0.000s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Ran 9 tests in 0.398s
+VERIFIED
+Ran 8 tests in 0.001s
+289024 rays checked, 0 mismatches
+260736 rays checked, 0 mismatches
+260 rays checked, 0 mismatches
+189888 rays checked, 0 mismatches
+781 poses communes, cartes et rayons identiques
+VERIFIED
+VERIFIED
+VERIFIED
+VERIFIED
+262144 groups including both zoom views and 160 scaled actor frames verified
+35840 UV5 descriptors checked against UV4
+aes 700 refreshes, 181 poses, 392000 VRAM words verified
+VERIFIED
+VERIFIED
+262144 groups including both zoom views and 160 scaled actor frames verified
+35840 UV5 descriptors checked against UV4
+mvs 700 refreshes, 181 poses, 392000 VRAM words verified
+VERIFIED
+258 complete back pages {0: 626, 1: 13037, 2: 2822, 4: 27}
+48 views, continuous actor and impact checked
+900 native refreshes and 120 synchronized refreshes repeated four times
+aes 214699 matching camera steps across 21 levels
+mvs 214699 matching camera steps across 21 levels
+211607 matching visible views including level starts
+18   211652/537043   23.325417 fps   438/511967 below 20 (0.08555%)
+21   211653/536728   23.339217 fps   348/511754 below 20 (0.06800%)
+22   211743/536741   23.348576 fps   359/511728 below 20 (0.07015%)
+23   211743/536739   23.348663 fps   347/511778 below 20 (0.06780%)
+24   211586/536829   23.327439 fps   398/511864 below 20 (0.07776%)
+211607 views with repeats removed and 21 result screens verified

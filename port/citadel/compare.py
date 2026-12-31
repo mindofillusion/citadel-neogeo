@@ -18,13 +18,25 @@ before,after=map(Path,sys.argv[1:])
 # l'interruption vidéo n'est pas observable dans le journal intermédiaire.
 # La séquence RVB complète est comparée séparément, sans sous-échantillonnage.
 def states(p):
-    data=(p/'verify.bin').read_bytes()
+    data=(p/'geometry.bin').read_bytes()
     size=8+512+32768
     assert len(data)%size==0
-    return {int.from_bytes(data[i+6:i+8],'big'):data[i:i+size] for i in range(0,len(data),size)}
+    states = {}
+    for i in range(0,len(data),size):
+        tick=int.from_bytes(data[i+6:i+8],'big')
+        assert tick==len(states), (p,tick,len(states))
+        states[tick]=data[i:i+size]
+    with (p/'run.csv').open() as f:
+        last=f.readlines()[-1].split(';')
+    assert last[4]=='3' and len(states)==int(last[10]), (p,len(states),last[10])
+    sampled=(p/'verify.bin').read_bytes()
+    for i in range(0,len(sampled),size):
+        tick=int.from_bytes(sampled[i+6:i+8],'big')
+        assert states[tick]==sampled[i:i+size],(p,tick)
+    return states
 ref=states(before)
 out=states(after)
-assert ref and set(ref)<=set(out)
+assert ref and set(ref)==set(out)
 for key in ref:assert ref[key]==out[key],key
 print(len(ref),"poses communes, cartes et rayons identiques",file=sys.stderr)
 a=list(sequence(before));b=list(sequence(after))

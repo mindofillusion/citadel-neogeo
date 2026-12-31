@@ -89,6 +89,7 @@ struct Race {
     plane_pose: [u32;2],
     wall_pose: [u32;2],
     pace_credit: u16,
+    fall: ir68_fps::upright::WorldEffect,
 }
 const _: () = {
     assert!(core::mem::offset_of!(Race, auto_arm) == 408);

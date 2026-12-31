@@ -87,6 +87,8 @@ fn tile(c: &mut [u8], k: usize, a: [u8; 256]) {
 }
 fn art() {
     let mut c = vec![0u8; 64 * 1024 * 1024];
+    let mut wall_pixels=vec![0u8;8*32*64*64];
+    let mut enemies=vec![0u8;8*20*128*128];
     let mut s = include_bytes!("../ionrift8/font.bin").to_vec();
     s.resize(131072, 0);
     for x in &mut s[32 * 32..91 * 32] {
@@ -314,21 +316,9 @@ fn art() {
             map[..32].copy_from_slice(&palette(&ink, &p, &mut pr[(16 + m) * 16..], 256, false));
             palette(&ink, &p, &mut pr[(48 + m) * 16..], 172, false);
             for x in 0usize..64 {
-                for b in 0..16 {
-                    // En dehors de la plage de réduction, la ROM L0 répète la ligne 255.
-                    let pix = std::array::from_fn(|i| {
-                        if b == 15 && i >= 240 {
-                            0
-                        } else {
-                            map[w[(b * 4 + i / 64) * 64
-                                + match i % 16 {
-                                    2 | 4 => x.saturating_sub(1),
-                                    12 | 14 => (x + 1).min(63),
-                                    _ => x,
-                                }] as usize]
-                        }
-                    });
-                    tile(&mut c, t * 32768 + m * 1024 + x * 16 + b, pix);
+                let offset=(t*32+m)*4096+x*64;
+                for y in 0..64 {
+                    wall_pixels[offset+y]=map[w[y*64+x] as usize];
                 }
             }
         }
@@ -380,12 +370,26 @@ fn art() {
                 let n = id - 24;
                 (&items, n / 2 * 32 * 65 + n % 2 * 32, 32, 32)
             } else {
-                let n = [13, 14, 12, 10, 8, 7, 16, 17, 18, 19][(id - 44) % 10]
+                let n = [1, 2, 20, 21, 22, 23, 15, 16, 17, 24][(id - 44) % 10]
                     + if id < 54 { 80 } else { 105 };
                 (&walls, n * 32 * 65, 32, 64)
             };
             let img = vir(buf, off, w, h);
             let map = palette(&img, &p, &mut pr[(80 + id) * 16..], 256, true);
+            if id>=44 {
+                // Taille native de la banque zoomée. Ligne 255 transparente
+                // pour que le L0 ne prolonge pas les pieds au-delà du sprite.
+                for strip in 0..8 {
+                    for row in 0..16 {
+                        let pix=std::array::from_fn(|i| {
+                            let x=strip*16+i%16;
+                            let y=row*16+i/16;
+                            if y==255 {0} else {map[img[(y/4)*32+x/4] as usize]}
+                        });
+                        tile(&mut enemies,(t*20+id-44)*128+strip*16+row,pix);
+                    }
+                }
+            }
             let shared = t > 0 && (24..44).contains(&id);
             for large in [false,true] {
                 if large && id>=5 { continue }
@@ -569,6 +573,8 @@ fn art() {
     }
     assert_eq!(c.len(),64*1024*1024);
     fs::write("raw_planes.bin",raw).unwrap();
+    fs::write("wall_pixels.bin",wall_pixels).unwrap();
+    fs::write("actor_zoom.bin",enemies).unwrap();
     fs::write("raw_c.bin",c).unwrap();
     fs::write("s1.bin", s).unwrap();
     fs::write(
@@ -616,6 +622,14 @@ fn main() {
         })
         .collect();
     tables += &format!("static HEIGHT:[u8;4097]={h:?};\n");
+    let mut zoom=h;
+    for z in 0..=208 {
+        let focal=if z>104 {208} else {104};
+        let (word,scb3)=ir68_3d::zoom5::centered_wall(focal,z.max(1) as u16,128,0).unwrap();
+        assert_eq!(scb3,0xc020);
+        zoom[z]=((word&255)+1) as usize;
+    }
+    tables += &format!("static WALL_ZOOM:[u8;4097]={zoom:?};\n");
     let sin: Vec<_> = (0..320)
         .map(|i| ((i as f64 * std::f64::consts::TAU / 256.).sin() * 4096.).round() as i16)
         .collect();

@@ -120,6 +120,12 @@ pub unsafe fn strip(slot: u16, tile: usize, pal: u16, x: i16, y: i16, h: u16) {
     ir68_fps::sprites::column::<85>(pages(),cached,slot,tile,pal,x,y,h,
         |v|reg(A,v),|v|reg(D,v),|v|reg(0x3c0004,v));
 }
+#[inline(always)]
+pub unsafe fn actor(slot:u16,tile:usize,pal:u16,x:i16,y:i16,zoom:u16) {
+    let cached=renderer::strip(slot,pages().back());
+    ir68_fps::sprites::scaled_column::<85>(pages(),cached,slot,tile,pal,x,y,16,zoom,
+        |v|reg(A,v),|v|reg(D,v),|v|reg(0x3c0004,v));
+}
 // Une seule évaluation UV pour deux tuiles en miroir vertical.
 // L'ordre en VRAM reste plafond lointain en bas, sol lointain en haut.
 static PLAN_SLOTS: Words<128> = Words(*include_bytes!("../../tmp/ir68_fps/plan_slots.bin"));
@@ -184,12 +190,12 @@ pub unsafe fn walls(s: &mut Race) {
     let history = (HISTORY as *mut History).add(page);
     let key = ir68_fps::world::pose(s.x, s.y, s.angle, s.theme) | ((s.rear as u32) << 27);
 
-    let near = if cfg!(ir68_near18) { 375u32 } else { 0u32 };
+    let near = ir68_fps::world::FOCAL as u32;
     let destination = ((wall_bank(s.theme) as u32) << 16) | (first + back) as u32;
     let thresholds = (near << 16) | 1050;
     ir68_fps::scene::walls(&mut s.wall_pose[page],key,&mut *history,hits,heights,
-        |dst|wall64::ir68_fps_wall64(hits,dst,&HEIGHT,destination,thresholds,wall_indices(s.theme)),
-        |dst,ids|wall64::emit(hits,dst,&HEIGHT,destination,thresholds,wall_indices(s.theme),ids.iter().map(|&i|i as usize)));
+        |dst|wall64::ir68_fps_wall64(hits,dst,&WALL_ZOOM,destination,thresholds,wall_indices(s.theme)),
+        |dst,ids|wall64::emit(hits,dst,&WALL_ZOOM,destination,thresholds,wall_indices(s.theme),ids.iter().map(|&i|i as usize)));
 }
 #[inline(always)]
 fn instrument(x: u16, base: u16) {

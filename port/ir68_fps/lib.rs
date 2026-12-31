@@ -572,3 +572,4 @@ impl Pages {
 pub mod scene;
 pub mod sprites;
 pub mod fix;
+pub mod upright;

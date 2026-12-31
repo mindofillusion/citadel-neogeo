@@ -1,4 +1,5 @@
 set -euo pipefail
+export IR68_STRICT_SPILLS=1
 source env.sh
 export PATH="$PWD/sysroot/usr/bin:$PATH" IR68_VASM="$PWD/vasmm68k_mot" IR68_STRICT_ASM=1 PYTHONPATH="$PWD/console:$PWD/port/ir68_codegen:$PYTHONPATH"
 g=port/citadel
@@ -25,7 +26,7 @@ rustc --edition 2021 --crate-name ir68_fps --crate-type rlib -O --extern ir68_3d
 rustc "${common[@]:2}" --emit=link --crate-name ir68_fps --extern ir68_3d=$d/libir68_3d.rlib -o $d/libfps.rlib port/ir68_fps/lib.rs
 if [[ "${1:-}" != quick ]];then
  rustc --edition 2021 -O -L $d --extern ir68_fps=$d/libfpspc.rlib --extern ir68_portal=$d/libir68_portalpc.rlib --extern ir68_3d=$d/libir68_3dpc.rlib --extern audio68=$d/libaudio68pc.rlib $g/bake.rs -o $d/bake
- rustc --edition 2021 -O $g/wallpack.rs -o $d/wallpack
+ rustc --edition 2021 -O --extern ir68_3d=$d/libir68_3dpc.rlib $g/wallpack.rs -o $d/wallpack
  (cd $d;./bake;./wallpack;python3 ../../port/citadel/forge.py)
  (cd $d;sha256sum plan_uv4.bin plan_uv5.bin plan_slots.bin wall_map.bin pal.bin atlas.bin >plan_uv4.sha)
 else

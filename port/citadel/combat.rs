@@ -52,6 +52,10 @@ pub unsafe fn hit(s: &mut Race, cell: usize, e: u8, gun: u16) {
         reg(pos + 12, 0);
         return;
     }
+    s.fall=ir68_fps::upright::WorldEffect{
+        place:ir68_fps::WorldPoint{x:word(pos+4)>>2,y:word(pos+6)>>2},
+        start:s.tick,kind:if word(pos)&127==1 {44} else {54},
+    };
     reg(pos + 2, 0);
     reg(pos + 12, 0x0248);
     let base = MAP + cell * 8;

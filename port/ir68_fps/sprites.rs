@@ -185,11 +185,30 @@ pub unsafe fn column<const FIRST: u16>(
     mut data: impl FnMut(u16),
     stride: impl FnMut(u16),
 ) {
+    scaled_column::<FIRST>(pages,cache,slot,tile,pal,x,y,h,0xfff,address,data,stride)
+}
+
+/// # Safety
+/// Contrat de column. Les douze bits bas de zoom contiennent SCB2.
+#[inline(always)]
+pub unsafe fn scaled_column<const FIRST: u16>(
+    pages: &mut Pages,
+    cache: &mut Column,
+    slot: u16,
+    tile: usize,
+    pal: u16,
+    x: i16,
+    y: i16,
+    h: u16, zoom:u16,
+    mut address: impl FnMut(u16),
+    mut data: impl FnMut(u16),
+    stride: impl FnMut(u16),
+) {
     debug_assert!(slot >= FIRST && slot < 96 && h > 0 && h <= 32);
     *pages.height.get_unchecked_mut(slot as usize) = 496u16.wrapping_sub(y as u16) << 7 | h;
     let slot = slot + pages.back();
     address(0x8000 + slot);
-    data(0xfff);
+    data(zoom);
     address(0x8400 + slot);
     data((x as u16) << 7);
     address(slot << 6);

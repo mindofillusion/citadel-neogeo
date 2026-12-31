@@ -1,4 +1,10 @@
-# Citadel 23 · Neo Geo AES and MVS
+# Citadel 24 · Neo Geo AES and MVS
+
+This local build changes close wall projection, actor scaling and the allocation of sprite strips during combat. [Test results and limitations in French](docs/Tests-24.md) · [Rust API](port/ir68_fps/SCENE24.md) · [Build guide](docs/Compilation.md)
+
+![Citadel 23 on the left and Citadel 24 on the right, same simulation step](docs/images/approche-24.png)
+
+## Citadel 23 · Neo Geo AES and MVS
 
 [Validation](docs/Tests-23.md) · [Rust rendering guide](docs/Moteur-23.md) · [Rebuild](docs/Compilation.md) · [Controls](Playing.md) · [Credits](NOTICE.md)
 

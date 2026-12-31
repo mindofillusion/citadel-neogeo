@@ -1,4 +1,30 @@
-# Citadel 23 · Compilation et tests
+# Citadel 24 · Compilation et tests
+
+[Passage du niveau 17](Tests-24.md) · [API du moteur](../port/ir68_fps/SCENE24.md)
+
+Utiliser le kit Linux installé et le sous-arbre `neogeo` archivé de P48, sans lui appliquer préalablement le correctif. Le dépôt du jeu contient la surcouche requise. Chaque compilation affiche sa racine temporaire. Réserver plusieurs dizaines de Gio pour les tests. Les ROM et le rejeu sont vérifiés par empreinte. Les BIOS AES et MVS de l’atelier sont nécessaires à l’émulation.
+
+```bash
+export IR68_KIT=/srv/ir68/atelier
+export IR68_REPO=/chemin/ir68-3e0e78d.tar
+bash tools/build.sh 23
+bash tools/build.sh 24
+build=/chemin/citadel-24.XXXXXXXX
+bash tools/regression.sh "$build" /chemin/Citadel-Replay.zip full
+bash tools/generic_ends.sh "$build" > generique.sha256
+python3 -B tools/check_generic24.py "$build/tmp/ir68_fps" generique.csv
+mkdir -p captures
+tools=$(realpath tools)
+out=$(realpath captures)
+(cd "$build" && bash "$tools/capture24.sh" /chemin/Citadel-23-IR68.neo "$out")
+```
+
+La commande de capture s’exécute dans la racine temporaire du jeu. Utiliser un dossier de sortie neuf. Le script contrôle les deux versions de la cartouche, l’état des bandes et les tuiles dans la VRAM émulée. FFmpeg nécessite libx264, AAC et drawtext avec DejaVu Sans. Les paramètres du rejeu fixent le niveau et les commandes. La ROM fonctionne sans les enregistrements.
+
+Le test de géométrie s’appuie sur les sources du cœur Geo-Lith du kit, GCC et les fichiers intermédiaires de `lab/work/audio29/build`. Il compile une copie privée et compare les données au passage en phase 2, puis vérifie aussi les échantillons des retours verticaux. Le cœur habituel continue de servir pour les campagnes et la vidéo. Les relevés condensés de campagne se vérifient avec `python3 -B tools/qualify24.py /chemin/traces`.
+
+## Historique de la 23
+
 
 [Architecture](Moteur-23.md) · [Contrats IR68](../port/ir68_fps/SCENE23.md) · [Bilan](Tests-23.md)
 

@@ -121,6 +121,19 @@ unsafe fn draw_one(s: &Race, id: u16, x: i16, top: i16, size: i16, z: u16, slot:
     if slot <= limit || size <= 0 {
         return slot;
     }
+    if (44..64).contains(&id) && size>96 && slot>=limit+8 {
+        let base=banks::actor(s.theme as usize,id as usize);
+        let height=size.min(255) as u16;
+        let y=112-(height>>1) as i16;
+        return ir68_fps::upright::upright(x,z,height,&*(HITS as *const [Hit;64]),slot,limit,
+            |n,i,left,zoom|display::actor(n,base+((i as usize)<<4),80+id,left,y,zoom));
+    }
+    draw_standard(s,id,x,top,size,z,slot)
+}
+
+#[inline(never)]
+unsafe fn draw_standard(s: &Race, id: u16, x: i16, top: i16, size: i16, z: u16, slot: u16) -> u16 {
+    let limit = 85 + s.rear;
     let shape = if id >= 64 {
         let f = *BOLTS.get_unchecked(size.min(32) as usize);
         Shape::square(
@@ -222,12 +235,56 @@ unsafe fn contacts(s: &mut Race, p: &Pool) {
     }
     s.target = target;
 }
+// L’adversaire mort ne rejoint pas la liste des cibles. Seule sa dernière
+// position alimente l’animation. Reprojeter à chaque rotation de caméra.
+#[inline(never)]
+unsafe fn collapse(s:&mut Race,slot:u16)->u16{
+    let Some(point)=s.fall.camera(renderer::camera(s),208) else {return slot};
+    let mut xy=[0u32;1];
+    if !project_many::<160,112>(core::slice::from_ref(&point),&mut xy) {return slot}
+    // Lire les deux mots après la projection. LLVM m68k peut élargir
+    // un temporaire u16 à quatre octets sur la pile du projecteur.
+    let age = core::ptr::read_volatile(&s.tick)
+        .wrapping_sub(core::ptr::read_volatile(&s.fall.start));
+    static FRAMES:[u8;16]=[2,3,4,4,5,5,5,9,9,9,9,9,9,9,9,9];
+    let offset = FRAMES[(age & 15) as usize] as u16;
+    let half=112-xy[0] as i16;
+    let x=(xy[0]>>16) as i16;
+    draw_one(s,s.fall.kind+offset,x,112-half,2*half,(point[2]>>8) as u16,slot)
+}
+
 #[inline(never)]
 pub unsafe fn draw(s: &mut Race) {
     let p = &*(0x10b300 as *const Pool);
     contacts(s, p);
+    // Insérer l'effet dans l'ordre de profondeur, avant les décors lointains.
+    // Le tir est résolu avant la collecte. Dessiner dès le pas de l'impact.
+    let mut fall_z = 0;
+    if s.fall.kind != 0 {
+        let age = s.tick.wrapping_sub(s.fall.start);
+        if age >= 15 {
+            s.fall.kind = 0;
+        } else {
+            if let Some(point) = s.fall.camera(renderer::camera(s), 208) {
+                fall_z = (point[2] >> 8) as u16;
+            }
+        }
+    }
     let mut slot = 96;
-    for &j in renderer::lists().visible.complete().unwrap_or(&[]) {
+    let visible = renderer::lists().visible.complete().unwrap_or(&[]);
+    let mut priority = 0;
+    for &j in visible {
+        let i = j as usize;
+        let id = *p.id.get_unchecked(i);
+        if (44..64).contains(&id) {
+            let x = (*p.xy.get_unchecked(i) >> 16) as i16;
+            if x >= -32 && x < 352 {
+                priority = p.rank.get_unchecked(i).depth();
+                break;
+            }
+        }
+    }
+    for &j in visible {
         if slot <= 85 + s.rear {
             break;
         }
@@ -240,6 +297,10 @@ pub unsafe fn draw(s: &mut Race) {
         }
         let id = *p.id.get_unchecked(i);
         let z = p.rank.get_unchecked(i).depth();
+        if fall_z != 0 && fall_z < z {
+            slot = collapse(s, slot);
+            fall_z = 0;
+        }
         let anchor = if id >= 64 {
             Anchor::Projectile
         } else if id >= 44 || id < 8 {
@@ -252,8 +313,17 @@ pub unsafe fn draw(s: &mut Race) {
             Anchor::Ceiling
         };
         let (size, top) = sprites::extent::<112>(half, anchor);
-        slot = draw_one(s, id, x, top, size, z, slot);
+        if priority > z && id < 44 {
+            let cap = ir68_fps::upright::fit_height(size,slot-(85+s.rear),4);
+            if cap <= 0 || (id < 5 && size >= 136 && z < 152) {
+                continue;
+            }
+            slot = draw_one(s, id, x, top+((size-cap)>>1), cap, z, slot);
+        } else {
+            slot = draw_one(s, id, x, top, size, z, slot);
+        }
     }
+    if fall_z != 0 {slot=collapse(s,slot)}
     sprites::hide_tail(&mut display::pages().height, slot, 85 + s.rear);
 }
 

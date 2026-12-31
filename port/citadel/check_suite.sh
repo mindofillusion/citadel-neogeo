@@ -10,7 +10,7 @@ c=$d/tests
 mkdir "$c"
 sed 's/python3 -O /python3 /g' "$gen/test_render3d.sh" > "$c/test_render3d.sh"
 bash "$c/test_render3d.sh" "$d/libir68_3d.rlib" >"$c/render3d.log" 2>&1 || { tail -12 "$c/render3d.log";exit 1; }
-for t in returns68 literal_tables stack_words selects fps68 wall68 ground68;do opt=();if [[ $t == fps68 || $t == wall68 || $t == ground68 ]];then opt=("$d/ir68demo.rust.o");fi;python3 "$gen/test_$t.py" "${opt[@]}" >"$c/$t.log" 2>&1 || { tail -14 "$c/$t.log";exit 1; };done
+for t in spill24 returns68 literal_tables stack_words selects fps68 wall68 ground68;do opt=();if [[ $t == fps68 || $t == wall68 || $t == ground68 ]];then opt=("$d/ir68demo.rust.o");fi;python3 "$gen/test_$t.py" "${opt[@]}" >"$c/$t.log" 2>&1 || { tail -14 "$c/$t.log";exit 1; };done
 for i in ir68_3d ir68_fps audio68 pad68 ir68_portal wall64 frame_pacing;do
  f=port/$i/lib.rs
  if ! test -f "$f";then f=port/$i/src/lib.rs;fi
@@ -25,7 +25,7 @@ done
 rustc --edition 2021 --test -O -L "$d" --extern ir68_fps="$d/libfpspc.rlib" --extern ir68_3d="$d/libir68_3dpc.rlib" "$q/tests/pipeline.rs" -o "$c/pipeline"
 "$c/pipeline" >"$c/pipeline.log" || { tail -15 "$c/pipeline.log";exit 1; }
 python3 "$gen/test_flags_join.py" >"$c/flags_join.log" 2>&1 || { tail -15 "$c/flags_join.log"; exit 1; }
-for part in material_pages tests/scene23;do
+for part in material_pages tests/scene23 tests/upright24;do
  f=${part##*/}
  rustc --edition 2021 --test -O -L "$d" --extern ir68_fps="$d/libfpspc.rlib" --extern ir68_3d="$d/libir68_3dpc.rlib" "$q/$part.rs" -o "$c/$f"
  "$c/$f" >"$c/$f.log" || { tail -18 "$c/$f.log";exit 1; }
