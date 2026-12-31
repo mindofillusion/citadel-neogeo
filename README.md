@@ -1,3 +1,13 @@
+# Citadel 20 · Local build
+
+**[Résultats de la 20](docs/Tests-20.md)** · [Rendu et cadence](docs/Rendu.md) · [Compiler et vérifier](docs/Compilation.md) · [Commandes](Jouer.md) · [Crédits](NOTICE.md)
+
+La version 20 reprend les images de Citadel 19. Elle prépare les coordonnées des textures à la compilation, réutilise les attributs des tuiles dans chaque page de mémoire vidéo et ajuste l’attente entre deux vues. Le banc de test compare les images avant compression, en supprimant uniquement les répétitions immédiates. Les liens de téléchargement de la section suivante concernent les versions publiques 18 et 19.
+
+**English.** This local build keeps the 19 renderer's image sequence. Run `bash tools/build.sh 20` with the installed IR68 toolchain. The download links below refer to the public 18 and 19 releases.
+
+---
+
 # Citadel sur Neo Geo · 19
 
 **Français** · [English README](README.en.md) · [Guide de jeu](Jouer.md) · [Compiler](docs/Compilation.md) · [Tests](docs/Tests.md)
@@ -23,7 +33,7 @@ Les chiffres proviennent de Geo-Lith à 12 MHz sur AES et MVS. Les deux versions
 
 Charger la ROM `.neo` dans un émulateur compatible avec son propre BIOS. Au titre, choisir une carte avec le levier puis appuyer sur **A** ou **Start**. En jeu, **A** tire, **B** actionne un mécanisme, **C** avec gauche ou droite permet un pas de côté, **D** change d’arme et **Start** ouvre le plan. Les [commandes complètes](Jouer.md) expliquent les codes de reprise et les options de combat.
 
-[Guide de la bibliothèque Rust](docs/Rendu.md) · [Mesures et limites](docs/Tests.md) · [Données de rejeu](https://github.com/mindofillusion/citadel-neogeo/releases/download/C19-73d962b/Citadel-Replay.zip)
+[Guide de la bibliothèque Rust](docs/Rendu-19.md) · [Mesures et limites](docs/Tests.md) · [Données de rejeu](https://github.com/mindofillusion/citadel-neogeo/releases/download/C19-73d962b/Citadel-Replay.zip)
 
 ## Citadel / Cytadela · Commodore Amiga, 1995
 

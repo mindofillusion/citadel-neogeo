@@ -19,6 +19,14 @@ for theme in range(8):
         np.testing.assert_array_equal(raw[ix:ix+1024], atlas[65536 * bank + ids[theme, material]])
 print('262144 wall tiles verified')
 table = np.fromfile(d/'plan_uv4.bin', '>u2').astype('i4').reshape(256,20,7,2)
+# Compare every packed word independently, not only the poses of the live run.
+if (d/'plan_uv5.bin').exists():
+    compact = np.fromfile(d/'plan_uv5.bin','>u2').astype('i4').reshape(256,20,7,2)
+    shift = np.array([8]+[6]*6)
+    np.testing.assert_array_equal(compact[...,0] >> 8, table[...,1] >> shift)
+    np.testing.assert_array_equal(compact[...,0] & 255, table[...,0] >> 8)
+    np.testing.assert_array_equal(compact[...,1], table[...,0] & 255)
+    print('35840 UV5 descriptors checked against UV4')
 slots = np.fromfile(d/'plan_slots.bin', '>u2').astype('i4').reshape(8,4,2)
 
 def expected(theme, angle, x, y):

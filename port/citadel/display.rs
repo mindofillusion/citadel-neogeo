@@ -170,7 +170,7 @@ pub fn wall_bank(theme:u16)->u16 {
     ((0x93u16>>theme)&1)<<4
 }
 static PLAN_UV: Words<{ ir68_fps::world::TABLE_BYTES }> =
-    Words(*include_bytes!("../../tmp/ir68_fps/plan_uv4.bin"));
+    Words(*include_bytes!("../../tmp/ir68_fps/plan_uv5.bin"));
 
 #[inline(never)]
 pub unsafe fn ground(s: &mut Race) {
@@ -191,12 +191,18 @@ pub unsafe fn ground(s: &mut Race) {
     for slot in 1..=20 {
         heights.add(slot).write((496 << 7) | 14);
     }
+    // Les emplacements 1 à 20 sont réservés aux plans sur les deux pages.
+    reg(0x3c0004, 2);
+    if (*last >> 24) != (key >> 24) {
+        ground140::attributes(&*slots, back + 1);
+    }
     ground140::ir68_fps_ground140(
         &*table.cast::<[u16; PER_ANGLE * 2]>(),
         key,
         &*slots,
         (back + 1) as u32,
     );
+    reg(0x3c0004, 1);
     *last = key;
 }
 #[inline(never)]

@@ -14,7 +14,7 @@ mod rules;
 mod strip;
 #[path = "../ir68_fps/indexed.rs"]
 mod wall64;
-#[path = "../ir68_fps/ground.rs"]
+#[path = "../ir68_fps/packed.rs"]
 mod ground140;
 mod viewer;
 include!("../../tmp/ir68_fps/tables.rs");
@@ -146,6 +146,7 @@ unsafe fn load(s: &mut Race) {
         s.fire = 0;
         s.items = 0;
         s.tick = 0;
+        s.previous_span = 0;
         s.phase = 0;
         s.down = 0;
         s.press = 0;
@@ -356,9 +357,11 @@ pub unsafe extern "C" fn ir68_frame() {
         return;
     }
     if s.phase == 3 {
-        if !ir68_fps::ready(s.tick, word(0x100200).wrapping_sub(word(0x100222))) {
+        let elapsed = word(0x100200).wrapping_sub(word(0x100222));
+        if !ir68_fps::cadence::pair_ready(s.tick, elapsed, s.previous_span) {
             return;
         }
+        s.previous_span = if s.tick == 0 {0} else {elapsed};
         display::present();
         s.tick += 1;
         s.phase = 0;

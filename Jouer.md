@@ -1,6 +1,6 @@
 # Jouer à Citadel sur Neo Geo
 
-Charger `Citadel-19-IR68.neo` dans un émulateur compatible avec le format .neo, avec le BIOS de l'utilisateur. Les essais PC utilisent Geo-Lith. Le port 1 commande le joueur.
+Charger `Citadel-20-IR68.neo` dans un émulateur compatible avec le format .neo, avec le BIOS de l'utilisateur. Les essais PC utilisent Geo-Lith. Le port 1 commande le joueur.
 
 | Commande | Effet |
 | --- | --- |

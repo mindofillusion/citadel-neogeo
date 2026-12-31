@@ -275,3 +275,54 @@ mod tests {
         assert_eq!(pair::<false>(0, 0, 16, 0), 0);
     }
 }
+
+/// Convertit une table UV4 en UV5 de même taille. Chaque entrée garde
+/// les coordonnées X et Y sur huit bits et prépositionne le groupe dans
+/// l'octet haut du premier mot. Aucune retenue de X ne touche le groupe.
+pub fn pack_uv5(index: usize, uv: u16, base: u16) -> Option<[u16;2]> {
+    let group = if index % 7 == 0 {
+        if base & 255 != 0 || base >= 64*256 {return None}
+        base >> 8
+    } else {
+        if base & 63 != 0 || base >= 96*64 {return None}
+        base >> 6
+    };
+    Some([(group << 8) | (uv >> 8), uv & 255])
+}
+
+#[cfg(test)]
+mod uv5_tests {
+    use super::*;
+    #[test]
+    fn reject_invalid_groups() {
+        for (i,b) in [(0, 1), (7, 64*256), (1, 63), (139, 96*64)] {
+            assert_eq!(pack_uv5(i, 0xffff, b), None);
+        }
+    }
+
+    #[test]
+    fn all_groups_and_byte_wraps() {
+        for (index, count, bits) in [(0,64,4),(1,96,3)] {
+            for group in 0..count {
+                let base = group << (2 * bits);
+                for step in 0..=255u16 {
+                    let uv = (step << 8) | (255 - step);
+                    let [a,b] = pack_uv5(index, uv, base).unwrap();
+                    assert_eq!((a >> 8, a & 255, b), (group,step,255-step));
+                    for (dx,dy) in [(1,255),(255,1),(32,16),(15,31),(0,0)] {
+                        let x = (a & 0xff00) | ((a + dx) & 255);
+                        let y = (b + dy) & 255;
+                        let actual = if index == 0 {
+                            (x & 0xfff0) | (y >> 4)
+                        } else {
+                            ((x & 0xffe0) >> 2) | (y >> 5)
+                        };
+                        let u = (step + dx) % 256;
+                        let v = (255 - step + dy) % 256;
+                        assert_eq!(actual, base + ((u >> (8-bits)) << bits) + (v >> (8-bits)));
+                    }
+                }
+            }
+        }
+    }
+}

@@ -46,3 +46,35 @@ mod tests {
         assert_eq!(release_tick(3),1);
     }
 }
+
+/// Une paire de vues doit durer au moins cinq retours vidéo.
+/// Un premier calcul long peut donc libérer la dernière attente de la paire.
+#[inline(always)]
+pub fn pair_ready(tick: u16, elapsed: u16, previous: u16) -> bool {
+    tick & 1 == 0 || elapsed >= 3 || (previous >= 3 && elapsed >= 2)
+}
+
+#[cfg(test)]
+mod pairs {
+    use super::*;
+
+    #[test]
+    fn only_spend_a_preceding_delay_once() {
+        assert!(!pair_ready(1,2,0));
+        assert!(!pair_ready(3,2,2));
+        assert!(pair_ready(3,2,3));
+        assert!(!pair_ready(3,1,4));
+        assert!(pair_ready(u16::MAX,3,2));
+        assert!(pair_ready(0,2,0));
+    }
+
+    #[test]
+    fn at_least_five_refreshes_per_pair() {
+        for first in 2..8 {
+            for second in 2..8 {
+                assert!(pair_ready(8,first,2));
+                assert_eq!(pair_ready(9,second,first), first + second >= 5);
+            }
+        }
+    }
+}

@@ -1,0 +1,61 @@
+    org 0
+    movem.l d2-d7/a2-a3,-(sp)
+    movea.l 36(sp),a0
+    move.w 42(sp),d7
+    move.w d7,d3
+    lsr.w #8,d3
+    movea.l 44(sp),a2
+    move.w 50(sp),d5
+    lsl.w #6,d5
+    movea.l #$3c0002,a1
+    move.w 8(a2),d6
+    movea.w 12(a2),a3
+    moveq #19,d4
+column:
+    move.w d5,-2(a1)
+    move.w (a0)+,d0
+    move.w (a0)+,d1
+    add.b d3,d0
+    andi.w #$fff0,d0
+    add.b d7,d1
+    lsr.b #4,d1
+    or.b d1,d0
+    move.w d0,d1
+    cmpi.b #7,40(sp)
+    bne.s direct
+    move.w d0,d2
+    andi.w #7,d1
+    andi.w #112,d2
+    lsr.w #1,d2
+    or.w d2,d1
+    move.w d0,d2
+    andi.w #$3f00,d2
+    lsr.w #2,d2
+    or.w d2,d1
+direct:
+    add.w (a2),d1
+    move.w d1,(a1)
+    add.w 4(a2),d0
+    move.w d0,-(sp)
+    rept 6
+    move.w (a0)+,d0
+    move.w (a0)+,d1
+    add.b d3,d0
+    andi.w #$ffe0,d0
+    lsr.w #2,d0
+    add.b d7,d1
+    lsr.b #5,d1
+    or.b d1,d0
+    move.w d0,d1
+    add.w d6,d1
+    move.w d1,(a1)
+    add.w a3,d0
+    move.w d0,-(sp)
+    endr
+    rept 7
+    move.w (sp)+,(a1)
+    endr
+    addi.w #64,d5
+    dbra d4,column
+    movem.l (sp)+,d2-d7/a2-a3
+    rts

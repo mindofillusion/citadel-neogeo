@@ -1,5 +1,6 @@
 """Recompute release metrics from per-level files with only the Python standard library."""
 from pathlib import Path
+from qualify import compare, metrics
 import csv
 root = Path(__file__).resolve().parents[1] / 'validation'
 
@@ -15,7 +16,7 @@ def total(rows, field):
 def rate(row):
     return int(row['rgb_changes'])*15625/(264*int(row['refreshes']))
 
-for label in ['original18','ir68-18','ir68-19']:
+for label in ['original18','ir68-18','ir68-19','ir68-20']:
     data = read(label+'-aes.csv')
     assert data == read(label+'-mvs.csv')
     windows = read(label+'-windows.csv')
@@ -25,6 +26,12 @@ for label in ['original18','ir68-18','ir68-19']:
     elif label == 'ir68-18':
         assert all((a['rgb_changes'],a['sha256_bgr'])==(b['rgb_changes'],b['sha256_bgr'])
                    for a,b in zip(original,data))
+    if label == 'ir68-19':
+        previous = data
+    elif label == 'ir68-20':
+        compare(previous, data)
+        print('Matching 19 and 20 BGR sequences for all levels.')
+    metrics(data, windows)
     changes = total(data,'rgb_changes')
     refresh = total(data,'refreshes')
     slow = total(windows,'slow_moving')

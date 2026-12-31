@@ -54,4 +54,8 @@ done
 for file in display.csv display.frames.csv windows.csv; do
     cmp "$d/fullaes/$file" "$d/fullmvs/$file"
 done
+if [[ -f "$d/plan_uv5.bin" ]]; then
+    python3 "$root/tools/test_qualify.py"
+    python3 "$root/tools/qualify.py" "$d"
+fi
 echo VERIFIED

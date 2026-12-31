@@ -26,7 +26,7 @@ rustc "${common[@]:2}" --emit=link --crate-name ir68_fps --extern ir68_3d=$d/lib
 if [[ "${1:-}" != quick ]];then
  rustc --edition 2021 -O -L $d --extern ir68_fps=$d/libfpspc.rlib --extern ir68_portal=$d/libir68_portalpc.rlib --extern ir68_3d=$d/libir68_3dpc.rlib --extern audio68=$d/libaudio68pc.rlib $g/bake.rs -o $d/bake
  (cd $d;./bake;python3 ../../port/citadel/forge.py)
- (cd $d;sha256sum plan_uv4.bin plan_slots.bin wall_map.bin pal.bin atlas.bin >plan_uv4.sha)
+ (cd $d;sha256sum plan_uv4.bin plan_uv5.bin plan_slots.bin wall_map.bin pal.bin atlas.bin >plan_uv4.sha)
 else
  (cd $d;sha256sum -c plan_uv4.sha) || { echo "Reconstruction UV4 complète nécessaire" >&2;exit 1; }
 fi

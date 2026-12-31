@@ -643,7 +643,14 @@ fn main() {
         let off=if i%7==0 {p[1]=p[1].wrapping_sub(8);(id&63)<<8} else {id>>1};
         p[2..].copy_from_slice(&off.to_be_bytes());
     }
-    fs::write("plan_uv4.bin",uv4).unwrap();
+    fs::write("plan_uv4.bin",&uv4).unwrap();
+    for (i,p) in uv4.chunks_exact_mut(4).enumerate() {
+        let [a,b]=ir68_fps::world::pack_uv5(i,u16::from_be_bytes([p[0],p[1]]),
+            u16::from_be_bytes([p[2],p[3]])).expect("Invalid UV4 group");
+        p[..2].copy_from_slice(&a.to_be_bytes());
+        p[2..].copy_from_slice(&b.to_be_bytes());
+    }
+    fs::write("plan_uv5.bin",uv4).unwrap();
     fs::write("rays.bin", rays).unwrap();
     fs::write("tables.rs", tables).unwrap();
     let peak = ir68_portal::peak(224, &[(0, 224, 20), (0, 224, 64), (0, 224, 11)]);
