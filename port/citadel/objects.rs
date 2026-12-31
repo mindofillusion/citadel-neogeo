@@ -121,12 +121,19 @@ unsafe fn draw_one(s: &Race, id: u16, x: i16, top: i16, size: i16, z: u16, slot:
     if slot <= limit || size <= 0 {
         return slot;
     }
-    if (44..64).contains(&id) && size>96 && slot>=limit+8 {
-        let base=banks::actor(s.theme as usize,id as usize);
-        let height=size.min(255) as u16;
+    if (44..64).contains(&id) && size>80 {
+        let mut height=size.min(255) as u16;
+        let compact=matches!(id,44|45|54|55);
+        if compact {height=ir68_fps::upright::fit_walk(x,height,slot-limit);}
+        let Some(plan)=ir68_fps::upright::layout(height,compact) else {return slot};
+        let n=plan.count;
+        let base=if n==8 {banks::actor(s.theme as usize,id as usize)}
+            else {banks::walking(s.theme as usize,id as usize,n as usize)};
         let y=112-(height>>1) as i16;
-        return ir68_fps::upright::upright(x,z,height,&*(HITS as *const [Hit;64]),slot,limit,
-            |n,i,left,zoom|display::actor(n,base+((i as usize)<<4),80+id,left,y,zoom));
+        if let Some(next)=ir68_fps::upright::scaled(x,z,height,compact,&*(HITS as *const [Hit;64]),slot,limit,
+            |n,i,left,zoom|display::actor(n,base+((i as usize)<<4),80+id,left,y,zoom)) {
+            return next
+        }
     }
     draw_standard(s,id,x,top,size,z,slot)
 }
@@ -273,6 +280,7 @@ pub unsafe fn draw(s: &mut Race) {
     let mut slot = 96;
     let visible = renderer::lists().visible.complete().unwrap_or(&[]);
     let mut priority = 0;
+    let mut reserve = 4;
     for &j in visible {
         let i = j as usize;
         let id = *p.id.get_unchecked(i);
@@ -280,6 +288,8 @@ pub unsafe fn draw(s: &mut Race) {
             let x = (*p.xy.get_unchecked(i) >> 16) as i16;
             if x >= -32 && x < 352 {
                 priority = p.rank.get_unchecked(i).depth();
+                let size=2*(112-(*p.xy.get_unchecked(i) as i16));
+                if size>96 && matches!(id,44|45|54|55) {reserve=6;}
                 break;
             }
         }
@@ -314,7 +324,7 @@ pub unsafe fn draw(s: &mut Race) {
         };
         let (size, top) = sprites::extent::<112>(half, anchor);
         if priority > z && id < 44 {
-            let cap = ir68_fps::upright::fit_height(size,slot-(85+s.rear),4);
+            let cap = ir68_fps::upright::fit_height(size,slot-(85+s.rear),reserve);
             if cap <= 0 || (id < 5 && size >= 136 && z < 152) {
                 continue;
             }

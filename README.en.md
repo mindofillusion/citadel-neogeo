@@ -1,3 +1,9 @@
+# Citadel 27 · Neo Geo AES and MVS
+
+Adaptive guard strips, compact wall textures and verified grid traversal. [Results and limitations](docs/Tests-27.md) · [IR68 API](docs/IR68-27.md) · [Build guide](docs/Compilation.md)
+
+![Level 17, same camera pose in builds 26 and 27](docs/images/citadel27.png)
+
 # Citadel 25 · Neo Geo AES and MVS
 
 Oblique walls can now use both neighbouring texture columns. Close walls retain the centered zoom from version 24. [Measurements and limitations in French](docs/Tests-25.md) · [Rust API](port/ir68_fps/SCENE25.md) · [Build guide](docs/Compilation.md)

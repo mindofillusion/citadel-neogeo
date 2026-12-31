@@ -1,0 +1,49 @@
+5580 small + 400 close views checked. Previous atlas compared: False
+96 compact walk frames and cartridge C data verified
+262144 groups, two centered modes and 160 scaled actor frames verified
+150047 of 199065 nonuniform groups retain both original neighbours
+All 262144 previous tiles checked, 3240 groups upgraded
+test result: ok. 38 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Ran 4 tests in 0.001s
+OK
+Ran 8 tests in 2.477s
+OK
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Ran 3 tests in 0.266s
+OK
+test result: ok. 368 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 122 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Ran 6 tests in 0.021s
+OK
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Ran 24 tests in 0.086s
+OK
+OK camera 320 x 224, mouvements et plan proche
+OK transform_xyz, tables, code, repli et relocations
+Ran 8 tests in 0.001s
+OK
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Ran 4 tests in 0.065s
+OK
+Ran 5 tests in 0.100s
+OK
+Ran 8 tests in 0.001s
+OK
+Ran 4 tests in 0.000s
+OK
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Ran 10 tests in 0.516s
+OK
+Thu Dec 31 15:49:54 CET 2026
+VERIFIED
+........
+----------------------------------------------------------------------
+Ran 8 tests in 0.001s
+
+OK
+518 complete back pages {0: 736, 1: 26497, 2: 5859, 4: 60}
+48 views, continuous actor and impact checked

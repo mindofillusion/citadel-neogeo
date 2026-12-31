@@ -30,3 +30,11 @@ const _: () = {
 pub fn actor(theme: usize,id:usize)->usize {
     (theme>>2)*65536+55296+(((theme&3)*20+id-44)<<7)
 }
+
+/// 32 poses mobiles, trois largeurs. Les numéros restent dans C2.
+#[inline(always)]
+pub fn walking(theme: usize,id:usize,n:usize)->usize {
+    let pose = (theme<<2) | (((id-44)>>2)&2) | (id&1);
+    131072 + pose*240 + match n {4=>0,5=>64,6=>144,_=>return actor(theme,id)}
+}
+const _: () = assert!(131072+32*240 <= 139264);

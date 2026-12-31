@@ -88,6 +88,7 @@ fn tile(c: &mut [u8], k: usize, a: [u8; 256]) {
 fn art() {
     let mut c = vec![0u8; 64 * 1024 * 1024];
     let mut wall_pixels=vec![0u8;8*32*64*64];
+    let mut walking=vec![0u8;32*240*128];
     let mut enemies=vec![0u8;8*20*128*128];
     let mut s = include_bytes!("../ionrift8/font.bin").to_vec();
     s.resize(131072, 0);
@@ -377,6 +378,22 @@ fn art() {
             let img = vir(buf, off, w, h);
             let map = palette(&img, &p, &mut pr[(80 + id) * 16..], 256, true);
             if id>=44 {
+                if matches!(id,44|45|54|55) {
+                    for n in 4..=6 {
+                        let base=banks::walking(t,id,n)-131072;
+                        for strip in 0..n {
+                            for row in 0..16 {
+                                let pix=std::array::from_fn(|i| {
+                                    let x=strip*16+i%16;
+                                    let y=row*16+i/16;
+                                    let u=(2*x+1)/n;
+                                    if y==255 {0} else {map[img[(y/4)*32+u] as usize]}
+                                });
+                                tile(&mut walking,base+strip*16+row,pix);
+                            }
+                        }
+                    }
+                }
                 // Taille native de la banque zoomée. Ligne 255 transparente
                 // pour que le L0 ne prolonge pas les pieds au-delà du sprite.
                 for strip in 0..8 {
@@ -574,6 +591,7 @@ fn art() {
     assert_eq!(c.len(),64*1024*1024);
     fs::write("raw_planes.bin",raw).unwrap();
     fs::write("wall_pixels.bin",wall_pixels).unwrap();
+    fs::write("wall2.bin",walking).unwrap();
     fs::write("actor_zoom.bin",enemies).unwrap();
     fs::write("raw_c.bin",c).unwrap();
     fs::write("s1.bin", s).unwrap();

@@ -1,3 +1,11 @@
+# Citadel 27 · Neo Geo AES et MVS
+
+[Résultats et limites](docs/Tests-27.md) · [API Rust](docs/IR68-27.md) · [Compilation](docs/Compilation.md) · [Commandes](Jouer.md) · [Crédits](NOTICE.md)
+
+Le moteur IR68 adapte le découpage des gardes à leur taille projetée, réutilise des emplacements de texture et sélectionne un parcours de grille plus rapide. La validation couvre en priorité les niveaux 9 et 17.
+
+![À gauche, la 26. À droite, la 27. Niveau 17 au même pas de simulation](docs/images/citadel27.png)
+
 # Citadel 26 · Neo Geo AES et MVS
 
 [Validation](docs/Tests-26.md) · [API Rust](docs/IR68-26.md) · [Compilation](docs/Compilation.md) · [Commandes](Jouer.md) · [Crédits](NOTICE.md)

@@ -4,12 +4,19 @@ set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 kit=$(realpath "${IR68_KIT:?Set IR68_KIT to the installed Linux toolchain}")
 ir=$(realpath "${IR68_REPO:?Set IR68_REPO to the IR68 source checkout}")
-version=${1:-26}
-case "$version" in 18|19|20|21|22|23|24|25|26) ;; *) echo "Use 18, 19, 20, 21, 22, 23, 24, 25 or 26" >&2; exit 2 ;; esac
+version=${1:-27}
+case "$version" in 18|19|20|21|22|23|24|25|26|27) ;; *) echo "Use 18, 19, 20, 21, 22, 23, 24, 25, 26 or 27" >&2; exit 2 ;; esac
 expected=73d962b97e67491394afe46ae8df6d2de7923fad
 if [[ $version = 22 ]]; then expected=50455cbe94fa46542c88838ec4ae47b7ed9fb3fc; fi
 if [[ $version -ge 23 ]]; then expected=3e0e78d5a3563fae05b59db1b59747dff1e58b01; fi
-if [[ $version = 26 ]]; then
+if [[ $version = 27 ]]; then
+    expected=f56be5a51c86ea0e0f0bb4dbac159997f8bf8711
+    if [[ -f "$ir" ]]; then
+        [[ $(sha256sum "$ir" | cut -d' ' -f1) = 9981e774f27596295c00a00edc42f0aa652d1191433594ebff93091311aeb171 ]] || { echo "Invalid IR68 27 archive" >&2; exit 1; }
+    else
+        [[ $(git -C "$ir" rev-parse HEAD) = "$expected" ]] || { echo "IR68 $expected required" >&2; exit 1; }
+    fi
+elif [[ $version = 26 ]]; then
     expected=bbe30cc9ed5402a060a112857091c6902d9363e9
     if [[ -f "$ir" ]]; then
         [[ $(sha256sum "$ir" | cut -d' ' -f1) = 60f7a51768cb26105e0edd021395f03087adea41902f5aa8015259a343f3aafc ]] || { echo "Invalid IR68 26 archive" >&2; exit 1; }
@@ -38,10 +45,15 @@ if [[ -f "$ir" ]]; then
 else
     git -C "$ir" archive "$expected:neogeo" | tar -xf -
 fi
-if [[ $version == 26 ]]; then
+if [[ $version -ge 26 ]]; then
     cp -R "$root/port/"{citadel,ionrift8} port/
 else
     cp -R "$root/port/." port/
+fi
+if [[ $version -le 26 ]];then
+    cp -R "$root/reference/26/citadel/." port/citadel/
+fi
+if [[ $version -le 25 ]];then
     cp "$root/reference/25/wallpack.rs" port/citadel/
 fi
 if [[ $version -le 24 ]]; then
@@ -80,7 +92,9 @@ for f in lab sysroot vasmm68k_mot tmp/core tmp/bench63 tmp/cpu.o tmp/ir68-as; do
 cp -R "$root/assets" tmp/ir68_fps/
 (cd tmp/ir68_fps && sha256sum -c "$root/validation/assets.sha256" --quiet)
 bash port/citadel/build.sh
-if [[ $version == 26 ]];then
+if [[ $version == 27 ]];then
+    cmp "$root/validation/ir68-27-detail.csv" tmp/ir68_fps/detail27.csv
+elif [[ $version == 26 ]];then
     cmp "$root/validation/ir68-26-detail.csv" tmp/ir68_fps/detail26.csv
 fi
 source env.sh

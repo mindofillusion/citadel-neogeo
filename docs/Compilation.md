@@ -1,3 +1,32 @@
+# Reproduire Citadel 27
+
+[Résultats](Tests-27.md) · [API](IR68-27.md)
+
+Utiliser le kit Linux de l’atelier décrit ci-dessous. Cloner les deux bundles sur la branche citadel-27 si les dépôts sont absents. Seuls les dossiers citadel et ionrift8 du jeu sont placés sur le socle commun en 27. Le script préserve les reconstructions 18 à 26 avec leurs propres références.
+
+Depuis le dépôt du jeu, exécuter les commandes en série. L’utilitaire light26.py s’applique aussi à la 27. Il fixe l’affinité à un seul processeur logique, réduit les priorités CPU et disque et limite les tâches de compilation.
+
+```bash
+export IR68_KIT=/srv/ir68/atelier
+export IR68_REPO=$(realpath ../ir68)
+export PATH="$IR68_KIT/tmp/ir68-as/usr/bin:$IR68_KIT/tmp/pd-m31-bd29/pasmo/usr/bin:$PATH"
+lot=$(realpath ..)
+other=$(realpath ../..)
+tools=$(realpath tools)
+python3 tools/light26.py bash tools/build.sh 27 | tee /tmp/build27.log
+build=$(sed -n 's/^Build directory: //p' /tmp/build27.log | head -1)
+test -s "$build/Citadel-27-IR68.neo"
+python3 tools/light26.py bash tools/regression.sh "$build"
+python3 tools/light26.py bash tools/cross27.sh \
+    "$other/Publication-Wolf3D-NeoGeo-P49/jeu" \
+    "$other/Publication-Ion-Rift-08/ion-rift-neogeo"
+mkdir "$build/comparison"
+(cd "$build" && python3 "$tools/light26.py" bash "$tools/capture27.sh" \
+    "$other/Publication-Citadel-25" "$other/Publication-Citadel-26" "$build/comparison")
+```
+
+Le tar ir68-27.tar peut servir de variable IR68_REPO pour la compilation seule. La comparaison croisée exige l’historique Git. Le dernier script utilise les BIOS de l’atelier, le rejeu privé et les traces vérifiées par empreinte de la 25, dont la ROM est identique à la 26. Il compare les parcours AES, puis contrôle la VRAM et le film. Les tests de campagne longue restent séparés. Une reconstruction et un dossier vierge sont nécessaires avant chaque rejeu.
+
 # Citadel 26 · Reproduire la livraison
 
 [Résultats et limites](Tests-26.md) · [Guide Rust](IR68-26.md)
