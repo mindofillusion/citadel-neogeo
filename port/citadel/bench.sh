@@ -2,6 +2,7 @@
 # Lancer après build.sh depuis la racine de l'atelier.
 set -euo pipefail
 source env.sh
+[[ ${IR68_JOBS:-1} =~ ^[1-9][0-9]*$ ]] || { echo "IR68_JOBS doit être positif" >&2; exit 2; }
 export PATH="$PWD/sysroot/usr/bin:$PATH" PYTHONPATH="$PWD/console:$PWD/port/ir68_codegen:$PYTHONPATH"
 export d=tmp/ir68_fps g=port/citadel
 export SER5DIR="$PWD"
@@ -16,7 +17,7 @@ function replay_citadel {
   grep -E "END|point|play" "$d/$scenario.log"|tail -3
 }
 export -f replay_citadel
-seq 0 25 | xargs -P 4 -I @ bash -c 'replay_citadel aes @ 580 results/levels/a@ trace audit' >$d/results/levels.log
+seq 0 25 | xargs -P "${IR68_JOBS:-1}" -I @ bash -c 'replay_citadel aes @ 580 results/levels/a@ trace audit' >$d/results/levels.log
 python3 $g/stats.py $d/results/levels >$d/results/levels.csv
 $d/verify $d/results/levels/*/verify.bin | tee $d/results/grid.log
 replay_citadel aes 0 3200 results/level1 route audit gate

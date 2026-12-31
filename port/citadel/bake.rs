@@ -343,7 +343,7 @@ fn art() {
             let x = [0, 32, 48][id / 2];
             let img = vir(&items, 5 * 4160 + x * 65 + (id & 1) * 16, 16, 16);
             let map = palette(&img, &p, &mut pr[(144 + id) * 16..], 256, true);
-            let mut base = banks::SHOTS + (t * 6 + id) * 32;
+            let mut base = banks::SHOTS + id * 32;
             for &size in &ir68_fps::lookup::SIZES[..7] {
                 let side = (size + 15) / 16;
                 for u in 0..side {
@@ -356,12 +356,18 @@ fn art() {
                             }
                             map[img[(b * 16 / size) * 16 + a * 16 / size] as usize]
                         });
-                        tile(&mut c, base + u * side + v, pix);
+                        let key = base + u * side + v;
+                        if t==0 {
+                            tile(&mut c,key,pix);
+                        } else {
+                            assert_eq!(&c[key*128..][..128], &sprite(&pix).unwrap(),
+                                       "projectile {id} du thème {t} non partageable");
+                        }
                     }
                 }
                 base += side * side;
             }
-            assert!(base <= banks::SHOTS + (t * 6 + id + 1) * 32);
+            assert!(base <= banks::SHOTS + (id + 1) * 32);
         }
         for id in 0..64 {
             let (buf, off, w, h) = if id < 8 {
@@ -446,7 +452,7 @@ fn art() {
                     }
                     next=frame.end();
                 }
-                assert!(next<=if large {1024} else {132});
+                assert!(next<=if large {960} else {132});
             }
         }
     }

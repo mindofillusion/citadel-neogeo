@@ -1,0 +1,129 @@
+{
+  "levels": {
+    "9": {
+      "paired": 396,
+      "changed": 74,
+      "max_pixels": 2142,
+      "peak_tick": 1034
+    },
+    "17": {
+      "paired": 1352,
+      "changed": 285,
+      "max_pixels": 3159,
+      "peak_tick": 12464
+    },
+    "18": {
+      "paired": 637,
+      "changed": 145,
+      "max_pixels": 17315,
+      "peak_tick": 5080
+    }
+  },
+  "refreshes_100_steps": [
+    280,
+    256
+  ],
+  "frames": 3570,
+  "duration": 60.319,
+  "scenes": [
+    {
+      "level": 9,
+      "title": "Couloir en temps réel",
+      "info": "100 pas en 280 et 256 rafraîchissements",
+      "first": 0,
+      "last": 319,
+      "seconds": 0.0,
+      "crop": null,
+      "realtime": true
+    },
+    {
+      "level": 9,
+      "title": "Porte de près",
+      "info": "Même pose   /   agrandissement ×2",
+      "first": 320,
+      "last": 497,
+      "seconds": 5.407,
+      "crop": [
+        80,
+        19
+      ],
+      "realtime": false
+    },
+    {
+      "level": 18,
+      "title": "Approche de la paroi",
+      "info": "Temps réel   /   mêmes commandes",
+      "first": 498,
+      "last": 1237,
+      "seconds": 8.414,
+      "crop": null,
+      "realtime": true
+    },
+    {
+      "level": 18,
+      "title": "Transition entre les zooms",
+      "info": "Ralenti   /   6 rafraîchissements par pas",
+      "first": 1238,
+      "last": 1615,
+      "seconds": 20.917,
+      "crop": null,
+      "realtime": false
+    },
+    {
+      "level": 18,
+      "title": "Détail du relief",
+      "info": "Pas 5 080   /   agrandissement ×2",
+      "first": 1616,
+      "last": 1793,
+      "seconds": 27.304,
+      "crop": [
+        30,
+        46
+      ],
+      "realtime": false
+    },
+    {
+      "level": 17,
+      "title": "Garde et conduite",
+      "info": "Temps réel   /   mêmes commandes",
+      "first": 1794,
+      "last": 2693,
+      "seconds": 30.311,
+      "crop": null,
+      "realtime": true
+    },
+    {
+      "level": 17,
+      "title": "Contrôle du premier plan",
+      "info": "Pas 12 265   /   images natives identiques",
+      "first": 2694,
+      "last": 2871,
+      "seconds": 45.518,
+      "crop": null,
+      "realtime": false
+    },
+    {
+      "level": 17,
+      "title": "Mur au contact",
+      "info": "Temps réel   /   mêmes commandes",
+      "first": 2872,
+      "last": 3391,
+      "seconds": 48.525,
+      "crop": null,
+      "realtime": true
+    },
+    {
+      "level": 17,
+      "title": "Texture au plus près",
+      "info": "Pas 22 218   /   agrandissement ×2",
+      "first": 3392,
+      "last": 3569,
+      "seconds": 57.311,
+      "crop": [
+        80,
+        48
+      ],
+      "realtime": false
+    }
+  ]
+}

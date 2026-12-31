@@ -1,0 +1,64 @@
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 38 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Ran 7 tests in 0.001s
+Ran 11 tests in 5.117s
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Ran 4 tests in 0.340s
+test result: ok. 368 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 125 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Ran 6 tests in 0.001s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Ran 24 tests in 0.086s
+Ran 8 tests in 0.001s
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Ran 4 tests in 0.063s
+Ran 5 tests in 0.143s
+Ran 8 tests in 0.001s
+Ran 4 tests in 0.000s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Ran 14 tests in 0.573s
+Ran 8 tests in 0.001s
+291200 rays checked, 0 mismatches
+262464 rays checked, 0 mismatches
+260 rays checked, 0 mismatches
+194112 rays checked, 0 mismatches
+781 poses communes, cartes et rayons identiques
+orig;82;2763;17.21;16.976;769;2;0;12512
+optimized;81;2030;23.668;23.352;769;2;0;14136
+aes 700 refreshes, 181 poses, 392000 VRAM words verified
+mvs 700 refreshes, 181 poses, 392000 VRAM words verified
+1656509 rays checked, 0 mismatches
+1656509 rays checked, 0 mismatches
+Ran 9 tests in 0.008s
+Ran 3 tests in 0.000s
+aes 214699 matching camera steps across 21 levels
+mvs 214699 matching camera steps across 21 levels
+Citadel 31 verified on both BIOSes
+11 identical before/after pairs
+3400 refreshes, peak 96 active sprites, foreground used 82
+678 complete back pages {0: 723, 1: 32811, 2: 7267, 3: 2135, 4: 395, 5: 61}
+48 views, continuous actor and impact checked
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.000s
+
+OK
+aes 214699 matching camera steps across 21 levels
+mvs 214699 matching camera steps across 21 levels
+214699 matched steps, 0 phase-boundary HP differences
+536646 211580 23.33473 113 511725
+536646 211580 23.33473 113 511725
+{'two': 107293, 'three': 107345, 'motion_rgb': 208267, 'still_rgb': 3288, 'still_hold': 3062} max_three 16
+Citadel 31 verified on both BIOSes
+21 paired31-ends.sha256 bilans, instruments et empreintes conformes
+21 paired31-ends.sha256 bilans, instruments et empreintes conformes
+21 paired30-ends.sha256 bilans, instruments et empreintes conformes
+MOTION_OK
+running 1 test
+test every_angle_strip_and_axis_matches_full_ray_table ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

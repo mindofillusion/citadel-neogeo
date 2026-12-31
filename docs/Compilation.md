@@ -1,3 +1,76 @@
+# Reproduire Citadel 31
+
+[Tests](Tests-31.md) · [Guide Rust](IR68-31.md) · [Commandes](../Jouer.md)
+
+Dans le kit Linux de l'atelier, utiliser le tag `C31-4a9aa45` du jeu et la
+branche `citadel-31` du [bundle IR68](https://github.com/mindofillusion/citadel-neogeo/releases/download/C31-4a9aa45/IR68-31.bundle).
+Le script de construction vérifie la révision du compilateur et les empreintes des
+ressources et de la ROM. Pour la compilation seule, on peut aussi fournir le chemin
+absolu de [ir68-31.tar](https://github.com/mindofillusion/citadel-neogeo/releases/download/C31-4a9aa45/ir68-31.tar)
+dans `IR68_REPO`. Le bundle conserve les anciennes révisions utilisées par les
+tests croisés. Prévoir ses propres BIOS pour les tests en émulation et le jeu de
+commandes [Citadel-Replay.zip](https://github.com/mindofillusion/citadel-neogeo/releases/download/C19-73d962b/Citadel-Replay.zip)
+pour les parcours. Vérifier les noms et empreintes de ce fichier dans le manifeste.
+
+## ROM et tests
+
+Depuis le dépôt Citadel, avec le dépôt IR68 à côté et les livraisons des autres
+jeux sous `$other`, exécuter les commandes en série. Adapter les chemins à
+l'atelier. Tous les exemples utilisent un seul processeur logique. Les tests de
+campagne écrivent plusieurs Gio de traces dans le répertoire de construction.
+
+```bash
+set -euo pipefail
+export IR68_KIT=/srv/ir68/atelier
+export IR68_REPO=$(realpath ../ir68)
+export IR68_JOBS=1
+export GEOSRC="$IR68_KIT/geolith" BIOS_DIR="$IR68_KIT/bios"
+export PATH="$IR68_KIT/tmp/ir68-as/usr/bin:$IR68_KIT/tmp/pd-m31-bd29/pasmo/usr/bin:$PATH"
+other=$(realpath ../..)
+tools=$(realpath tools)
+prev="$other/Publication-Citadel-25"
+rom30="$other/Publication-Citadel-30"
+log=$(mktemp)
+python3 tools/light26.py bash tools/build.sh 31 | tee "$log"
+build=$(sed -n 's/^Build directory: //p' "$log" | head -1)
+test -s "$build/Citadel-31-IR68.neo"
+python3 tools/light26.py bash tools/cross31.sh \
+    "$other/Publication-Wolf3D-NeoGeo-P49/jeu" \
+    "$other/Publication-Ion-Rift-08/ion-rift-neogeo"
+python3 tools/light26.py bash tools/regression.sh "$build" "$prev/Citadel-Replay.zip" full
+```
+
+Sans les deux derniers arguments, `regression.sh` exécute seulement les tests
+locaux de bibliothèques et de ressources. Utiliser un dossier de compilation
+neuf pour chaque suite. Le mode complet exécute les parcours AES et MVS
+puis compare la cadence, les empreintes RGB et les états de jeu.
+
+## Contrôles supplémentaires
+
+Après la suite complète, pour contrôler chaque fin de page, isoler les changements
+de calcul de ceux des textures et reproduire les tableaux de validation, utiliser
+la commande suivante. Elle compile une copie privée de Geo-Lith avec observateur.
+Le script refuse les différences entre le rejeu normal et le rejeu instrumenté.
+Les journaux intermédiaires sont volumineux et ces trois parcours sont facultatifs.
+
+```bash
+python3 tools/light26.py bash tools/evidence31.sh "$build" "$rom30/Citadel-30-IR68.neo"
+```
+
+Pour la vidéo, utiliser une autre compilation neuve et FFmpeg avec libx264,
+drawtext et la police DejaVu Sans Bold. La génération compare les poses et le
+manifeste. Les octets de la compression peuvent varier suivant FFmpeg.
+
+```bash
+log=$(mktemp)
+python3 tools/light26.py bash tools/build.sh 31 | tee "$log"
+film=$(sed -n 's/^Build directory: //p' "$log" | head -1)
+(cd "$film" && python3 "$tools/light26.py" bash "$tools/capture31.sh" \
+    "$prev" "$rom30" "$film/comparison")
+```
+
+---
+
 # Reproduire Citadel 30
 
 [Résultats](Tests-30.md) · [API](IR68-30.md)

@@ -18,7 +18,13 @@ rustc --edition 2021 -O -L "$d" --extern ir68_fps="$d/libfpspc.rlib" --extern ir
 export IR68_REELS=520-1560,69550-71100,101340-102600,170100-171630,266700-267880,309800-311200,469800-471600,502500-504550,516700-518200,534100-542200
 export IR68_CHAIN_REPLAY=work07/campaign IR68_CHAIN_UNTIL=21
 unset IR68_CONTINUE IR68_REPLAY IR68_TRIALS IR68_TRIAL_FROM
-(cd lab/work/audio29; PYTHONPATH=$PWD:$PYTHONPATH python3 "$SER5DIR"/$g/play.py "$bios" 0 590000 "$name" route audit gate aim detour campaign supply lite snap progress rescue bypass guard brake settle voices reticle display-trace) > "$d/$name.log"
+# Facultatif, observateur de pages sur une copie de Geo-Lith.
+runner="$PWD/lab/work/audio29"
+work="${IR68_WATCH_DIR:-$runner}"
+if [[ -n ${IR68_WATCH_DIR:-} ]];then
+    [[ -f "$work/build/first.dll" && ! -e "$work/pages.csv" ]]
+fi
+(cd "$work"; PYTHONPATH=$runner:$PYTHONPATH python3 "$SER5DIR"/$g/play.py "$bios" 0 590000 "$name" route audit gate aim detour campaign supply lite snap progress rescue bypass guard brake settle voices reticle display-trace fingerprint) > "$d/$name.log"
 python3 "$g/timeline.py" "$d/$name" | tee "$d/$name.csv"
 "$d/verify-$name" "$d/$name/verify.bin" "$d/$name/rear.bin" | tee "$d/$name.grid"
 python3 "$g/hud_check.py" "$d" "$d/$name"

@@ -13,6 +13,7 @@ if [[ -n ${2:-} ]]; then
 fi
 cd "$build"
 unset PYTHONOPTIMIZE IR68_FPS_GENERIC IR68_CONTINUE IR68_CHAIN_REPLAY IR68_REPLAY IR68_CHAIN_UNTIL
+export RUST_TEST_THREADS=1 IR68_JOBS="${IR68_JOBS:-1}"
 export RUSTC_BOOTSTRAP=1 SER5DIR="$PWD" GEOSRC="$kit/geolith" IR68_GAME=demo.neo
 export BIOS_DIR="${BIOS_DIR:-$kit/bios}" OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 export IR68_M68K_INCLUDE="$kit/tmp/core/m68k" IR68_M68K_CPU="$kit/tmp/cpu.o" IR68_M68K_OPS="$kit/tmp/bench63/ops.o"
@@ -20,7 +21,21 @@ export PATH="$kit/tmp/ir68-as/usr/bin:$PATH" PYTHONPATH="$kit/lab/work/nas25:$ki
 source env.sh
 d=tmp/ir68_fps
 g=port/citadel
-if [[ -f "$build/Citadel-30-IR68.neo" ]]; then
+if [[ -f "$build/Citadel-31-IR68.neo" ]]; then
+    cmp "$build/Citadel-31-IR68.neo" "$d/demo.neo"
+    python3 "$root/tools/check_billboards31.py" "$d"
+    python3 "$root/tools/check_relief31.py" "$d"
+    cmp "$root/validation/ir68-27-detail.csv" "$d/detail27.csv"
+    rustc --edition 2021 -O -L "$d" --extern ir68_fps="$d/libfpspc.rlib" "$root/tools/detail31.rs" -o "$d/detail31"
+    (cd "$d";./detail31)
+    rustc --test --edition 2021 -O -L "$d" --extern ir68_fps="$d/libfpspc.rlib" "$root/tools/coverage31.rs" -o "$d/coverage31"
+    "$d/coverage31"
+    for part in tools/grid_audit tests/collect31; do
+        target="$d/${part##*/}"
+        rustc --test --edition 2021 -O -L "$d" --extern ir68_3d="$d/libir68_3dpc.rlib" --extern ir68_fps="$d/libfpspc.rlib" "port/ir68_fps/$part.rs" -o "$target"
+        "$target"
+    done
+elif [[ -f "$build/Citadel-30-IR68.neo" ]]; then
     cmp "$build/Citadel-30-IR68.neo" "$d/demo.neo"
     python3 "$root/tools/check_billboards.py" "$d"
     python3 "$root/tools/check_relief30.py" "$d"
@@ -102,7 +117,12 @@ done
 for file in display.csv display.frames.csv windows.csv; do
     cmp "$d/fullaes/$file" "$d/fullmvs/$file"
 done
-if [[ -f "$build/Citadel-30-IR68.neo" ]]; then
+if [[ -f "$build/Citadel-31-IR68.neo" ]]; then
+    python3 "$root/tools/test_qualify.py"
+    python3 "$root/tools/test_qualify23.py"
+    python3 "$root/tools/test_motion31.py"
+    python3 "$root/tools/qualify31.py" "$d"
+elif [[ -f "$build/Citadel-30-IR68.neo" ]]; then
     python3 "$root/tools/test_qualify.py"
     python3 "$root/tools/test_qualify23.py"
     python3 "$root/tools/qualify30.py" "$d"

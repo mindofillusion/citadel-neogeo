@@ -2,6 +2,7 @@
 # Après bench.sh. Argument = dossier contenant les mesures de Citadel 17.
 set -euo pipefail
 source env.sh
+[[ ${IR68_JOBS:-1} =~ ^[1-9][0-9]*$ ]] || { echo "IR68_JOBS doit être positif" >&2; exit 2; }
 export PATH="$PWD/sysroot/usr/bin:$PATH" PYTHONPATH="$PWD/console:$PWD/port/ir68_codegen:$PYTHONPATH" SER5DIR="$PWD"
 d=tmp/ir68_fps;g=port/citadel
 export d g IR68_GAME=demo.neo
@@ -27,5 +28,5 @@ function test_parcours {
  for f in verify.bin rear.bin display.csv display.frames.csv;do cmp "$d/controle17/aes$n/$f" "$d/controle17/mvs$n/$f" || return 1;done
 }
 export -f test_parcours
-printf "%s\n" 19 23 21 22 24 25|xargs -P3 -n1 bash -c 'test_parcours "$1"' run
+printf "%s\n" 19 23 21 22 24 25|xargs -P "${IR68_JOBS:-1}" -n1 bash -c 'test_parcours "$1"' run
 echo VERIFIED

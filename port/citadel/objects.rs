@@ -2,6 +2,8 @@
 use super::*;
 #[path = "../ir68_fps/nearest.rs"]
 mod nearest;
+#[path = "../ir68_fps/collect.rs"]
+mod collect;
 use ir68_3d::projection_batch::project_many;
 use ir68_fps::rank;
 const N: usize = 12;
@@ -11,22 +13,16 @@ type Pool = sprites::Projected<N>;
 unsafe fn gather(s: &Race, p: &mut Pool) -> usize {
     let view = renderer::camera(s);
     let (c, sn) = (view.cos, view.sin);
-    let list = (&*(0x10c000 as *const ir68_fps::Sight)).iter();
+    let seen = &*(0x10c000 as *const ir68_fps::Sight);
     type Work = sprites::Scratch<134>;
     const _: () = assert!(core::mem::size_of::<Work>() <= 2144);
     let work = &mut *(0x10d200 as *mut Work);
-    let mut count = work.gather_cells(list,(view.eye.x,view.eye.y),|k| {
-        let z=MAP+k as usize*8;
-        let v=word(z+6);
-        let col=(byte(z+5)&31) as u16;
-        if v&0x1fff==0 && col==0 {return None}
-        let enemy=v&255;
-        let pos=if enemy==0 {sprites::cell_center(k)} else {
-            let a=LEVEL+40+enemy as usize*16;
-            (word(a+4)>>2,word(a+6)>>2)
-        };
-        Some((pos,v,col))
-    });
+    // Les 256 fiches de 16 octets sont alignées, dans la zone de niveau.
+    const _: () = assert!(LEVEL+40+256*16 <= HITS);
+    let records = &*((LEVEL+40) as *const [[u16;8];256]);
+    let eye = ((view.eye.x as u32)<<16) | view.eye.y as u32;
+    let cells = &*(MAP as *const [[u16;4];4096]);
+    let mut count = collect::ir68_fps_collect128(cells,seen,records,work,eye) as usize;
     // 128 cases au maximum, puis les six projectiles dans leur ordre initial.
     if s.flying!=0 {
         for b in &s.bolts {
@@ -143,7 +139,7 @@ unsafe fn draw_standard(s: &Race, id: u16, x: i16, top: i16, size: i16, z: u16, 
     let shape = if id >= 64 {
         let f = *BOLTS.get_unchecked(size.min(32) as usize);
         Shape::square(
-            banks::SHOTS + ((s.theme as usize * 6 + id as usize - 64) << 5),
+            banks::SHOTS + ((id as usize - 64) << 5),
             f,
         )
     } else {

@@ -1,3 +1,17 @@
+# Citadel 31 · Neo Geo AES / MVS
+
+**[Download the ROM](https://github.com/mindofillusion/citadel-neogeo/releases/download/C31-4a9aa45/Citadel-31-IR68.neo)** · [30 vs 31 video](https://github.com/mindofillusion/citadel-neogeo/releases/download/C31-4a9aa45/Citadel-30-31.mp4) · [Controls](Playing.md) · [Français](README.md)
+
+An independent Rust and IR68 conversion of *Cytadela / Citadel*, developed by Virtual Design for Commodore Amiga in 1995 and published by Arrakis Software and Black Legend. [Original credits and license](NOTICE.md).
+
+Close walls show less vertical striping when viewed head-on. In the level 9 corridor, 100 steps take 4.33 s instead of 4.73 s. The 21-level replay averages 23.33 fps on emulated AES and MVS at 12 MHz. Moving windows below 20 fps fell from 296 to 113. The lowest moving window reached 18.74 fps. Physical hardware remains untested.
+
+![Citadel 30 / Citadel 31](docs/images/citadel31.png)
+
+[TNR](docs/Tests-31.md) · [API Rust](docs/IR68-31.md) · [Compilation](docs/Compilation.md)
+
+---
+
 # Citadel 30 · Neo Geo AES / MVS
 
 **[Download the ROM](https://github.com/mindofillusion/citadel-neogeo/releases/download/C30-0e63579/Citadel-30-IR68.neo)** · [29 vs 30 video](https://github.com/mindofillusion/citadel-neogeo/releases/download/C30-0e63579/Citadel-29-30.mp4) · [Controls](Playing.md) · [Français](README.md)

@@ -2,6 +2,7 @@
 # À lancer après build.sh et bench.sh dans une racine d'essai.
 set -euo pipefail
 source env.sh
+[[ ${IR68_JOBS:-1} =~ ^[1-9][0-9]*$ ]] || { echo "IR68_JOBS doit être positif" >&2; exit 2; }
 export PATH="$PWD/sysroot/usr/bin:$PATH" PYTHONPATH="$PWD/console:$PWD/port/ir68_codegen:$PYTHONPATH" SER5DIR="$PWD"
 d=tmp/ir68_fps
 g=port/citadel
@@ -28,5 +29,5 @@ function trainer {
  cmp "$d/$name/aes$n.csv" "$d/$name/mvs$n.csv" || return 1
 }
 export -f trainer
-seq 21 25|xargs -P3 -n1 bash -c 'trainer "$1"' run
+seq 21 25|xargs -P "${IR68_JOBS:-1}" -n1 bash -c 'trainer "$1"' run
 echo VERIFIED

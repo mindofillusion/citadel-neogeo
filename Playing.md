@@ -1,6 +1,6 @@
 # Playing Citadel on Neo Geo
 
-Open `Citadel-23-IR68.neo` in a compatible emulator with your own AES or MVS BIOS. The reference runs used Geo-Lith. Start with campaign level 1 or choose a training map.
+Open `Citadel-31-IR68.neo` in a compatible emulator with your own AES or MVS BIOS. The reference runs used Geo-Lith. Start with campaign level 1 or choose a training map.
 
 | Where | Input | Action |
 |---|---|---|

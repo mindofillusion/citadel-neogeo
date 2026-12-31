@@ -42,6 +42,12 @@ def check(root,folder,ref,uv4=False):
             reference = 'centered-ends.sha256'
         if cart == '7248f618de484dc7978929bb00309f379a47bfa3ab33287b2a124e6d81f9a65c':
             reference = 'adaptive-ends.sha256'
+        # La cartouche témoin conserve les banques graphiques de la 30.
+        if cart in ('7dc39d810a2604d63cbd2aa21b3b8c8a23c5e5fc6b0e918dae45d9a1c1d40e04',
+                    '9da68b2f41c5586444c46ce231867f94afc1b7ab1949662d32ff3d08b0d346c8'):
+            reference = 'paired30-ends.sha256'
+        if cart == '06ffeca101cc7f01b912cf9dc1efdb066c10f656c50bcdb3aea400d029c95255':
+            reference = 'paired31-ends.sha256'
         records=Path(__file__).with_name(reference).read_text().splitlines()
         hashes={line.split()[1]:line.split()[0] for line in records}
         assert len(hashes)==21
