@@ -1,3 +1,64 @@
+# Citadel 26 · Reproduire la livraison
+
+[Résultats et limites](Tests-26.md) · [Guide Rust](IR68-26.md)
+
+## Compilation
+
+Utiliser le kit Rust 68000 Linux de l’atelier avec VASM, les binutils m68k, Python 3, NumPy et llvmlite. Pour la vidéo et les tests en émulation il faut aussi Geo-Lith, ses BIOS locaux, FFmpeg et DejaVu Sans. Les anciennes copies des dossiers ir68_codegen et ir68_fps du jeu restent uniquement pour les versions antérieures. Le chemin de la 26 ne copie que citadel et ionrift8. La compilation a aussi été vérifiée depuis un répertoire contenant seulement ces deux sous-dossiers de port.
+
+Depuis le dépôt du jeu, définir le répertoire de livraison puis utiliser la copie IR68 fournie. Le fichier tar peut remplacer le chemin Git pour la compilation. Le script contrôle le commit ou l’empreinte de l’archive. Le répertoire de construction est neuf à chaque appel.
+
+```bash
+export IR68_KIT=/srv/ir68/atelier
+lot=$(realpath ..)
+export IR68_REPO="$lot/ir68"
+export T25="$(realpath "$lot/../Publication-Citadel-25")"
+export PATH="$IR68_KIT/tmp/ir68-as/usr/bin:$PATH"
+python3 tools/light26.py bash tools/build.sh 26
+```
+
+La commande affiche « Build directory ». Reporter ce chemin dans la variable build ci-dessous. Le script refuse tout changement du bilan par matériau ou de l’empreinte de la ROM. Pour une nouvelle version, auditer les changements avant d’actualiser les références. Ne pas neutraliser les contrôles pour faire passer une nouvelle empreinte.
+
+## Contrôle à faible charge
+
+```bash
+build=/chemin/citadel-26.XXXXXXXX
+tools=$(realpath tools)
+python3 tools/light26.py bash tools/regression.sh "$build"
+python3 tools/light26.py bash tools/recheck26.sh "$build" "$T25"
+```
+
+Le premier appel vérifie les tuiles, les silhouettes, le code produit, les bibliothèques et la VRAM. Le second contrôle le ZIP des traces de la 25, les deux ROM et la copie du programme dans le banc avant toute réutilisation des mesures. Une ROM différente impose une nouvelle campagne. Le script historique complet reste accessible dans un autre dossier de construction neuf avec `bash tools/regression.sh "$build" "$T25/Citadel-Replay.zip" full`. Il sollicite davantage le poste.
+
+## Film et deuxième BIOS
+
+```bash
+out=$(mktemp -d)
+(cd "$T25" && grep '  Citadel-Replay.zip$' SHA256SUMS.txt | sha256sum -c -)
+unzip -q "$T25/Citadel-Replay.zip" -d "$build/tmp/ir68_fps"
+(
+  cd "$build"
+  python3 "$tools/light26.py" bash "$tools/capture26.sh" "$T25/Citadel-25-IR68.neo" "$out"
+  python3 "$tools/light26.py" bash "$tools/mvs26.sh"
+  python3 "$tools/light26.py" bash "$tools/mvs25-control.sh"
+)
+```
+
+Les quatre lancements sont indépendants. Avant l’encodage, le comparateur exige les mêmes images, la même cadence et le même son entre les deux relectures AES. Les commandes MVS comparent les deux BIOS pour les images, puis les deux versions MVS pour le son. Chaque enregistrement exige un dossier cible neuf.
+
+## TNR entre projets
+
+Le dossier IR68 doit inclure son historique Git. Installer Pasmo dans le PATH et utiliser les chemins du jeu Wolf3D P49 et d’Ion Rift 08. Les données de campagne de Wolf3D sont inutiles pour cette comparaison du moteur.
+
+```bash
+base=$(dirname "$lot")
+python3 tools/light26.py bash tools/cross26.sh \
+  "$base/Publication-Wolf3D-NeoGeo-P49/jeu" \
+  "$base/Publication-Ion-Rift-08/ion-rift-neogeo"
+```
+
+Le script fabrique des copies de travail, reconstruit les métadonnées Rust du profil Wolf3D et compare chaque fichier avec son témoin. Il ne modifie aucun des jeux installés. Pour la comparaison des profils, utiliser le dépôt Git IR68 dans IR68_REPO, rustc hôte dans le PATH, puis `python3 tools/check_profiles25.py /chemin/vers/jeu` pour chaque version P48 et P49. Le script historique lit désormais le profil du dépôt partagé si celui-ci est indiqué.
+
 # Citadel 25 · Compilation et tests
 
 [Résultats](Tests-25.md) · [API Rust et format de l’atlas](../port/ir68_fps/SCENE25.md)

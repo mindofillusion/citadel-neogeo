@@ -1,0 +1,11 @@
+{
+  "play.rgb": "ec8896d20e6721adf7201f35089b84bc0d7885222320309817a7b9db217e512c",
+  "play.pcm": "3c28dfa89232154fc71c05b744822bc2a1b8a0f7f47eb836c0b743f640057f22",
+  "display.frames.csv": "6c9388c475f0a923689e69651041046d6de71a7c1c4dedeba9ba16383795cc13",
+  "run.csv": "81df39f113d01c78025ff82a3527e935e043930ab175fd4fca9381ba2c11cc56",
+  "compared_rgb_frames": 1300,
+  "compared_pixels": 93184000,
+  "different_pixels": 0,
+  "film_frames": 1718,
+  "rgb_changes": 357
+}

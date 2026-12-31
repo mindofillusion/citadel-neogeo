@@ -1,3 +1,11 @@
+# Citadel 26 · Neo Geo AES et MVS
+
+[Validation](docs/Tests-26.md) · [API Rust](docs/IR68-26.md) · [Compilation](docs/Compilation.md) · [Commandes](Jouer.md) · [Crédits](NOTICE.md)
+
+Cette version utilise directement le compilateur et les bibliothèques FPS du dépôt commun IR68. Le générateur contrôle désormais le détail de chaque matériau. La ROM est identique à la 25. Le film du niveau 17 compare deux exécutions indépendantes de la cartouche AES.
+
+![Captures du niveau 17 avant et après intégration](docs/images/citadel26.png)
+
 # Citadel 25 · Neo Geo AES et MVS
 
 [Mesures et limites](docs/Tests-25.md) · [Profils Rust](port/ir68_fps/SCENE25.md) · [Recompiler](docs/Compilation.md) · [Commandes](Jouer.md) · [Crédits](NOTICE.md)

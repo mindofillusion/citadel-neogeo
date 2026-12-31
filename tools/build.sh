@@ -4,12 +4,19 @@ set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 kit=$(realpath "${IR68_KIT:?Set IR68_KIT to the installed Linux toolchain}")
 ir=$(realpath "${IR68_REPO:?Set IR68_REPO to the IR68 source checkout}")
-version=${1:-25}
-case "$version" in 18|19|20|21|22|23|24|25) ;; *) echo "Use 18, 19, 20, 21, 22, 23, 24 or 25" >&2; exit 2 ;; esac
+version=${1:-26}
+case "$version" in 18|19|20|21|22|23|24|25|26) ;; *) echo "Use 18, 19, 20, 21, 22, 23, 24, 25 or 26" >&2; exit 2 ;; esac
 expected=73d962b97e67491394afe46ae8df6d2de7923fad
 if [[ $version = 22 ]]; then expected=50455cbe94fa46542c88838ec4ae47b7ed9fb3fc; fi
 if [[ $version -ge 23 ]]; then expected=3e0e78d5a3563fae05b59db1b59747dff1e58b01; fi
-if [[ -f "$ir" && $version -ge 23 ]]; then
+if [[ $version = 26 ]]; then
+    expected=bbe30cc9ed5402a060a112857091c6902d9363e9
+    if [[ -f "$ir" ]]; then
+        [[ $(sha256sum "$ir" | cut -d' ' -f1) = 60f7a51768cb26105e0edd021395f03087adea41902f5aa8015259a343f3aafc ]] || { echo "Invalid IR68 26 archive" >&2; exit 1; }
+    else
+        [[ $(git -C "$ir" rev-parse HEAD) = "$expected" ]] || { echo "IR68 $expected required" >&2; exit 1; }
+    fi
+elif [[ -f "$ir" && $version -ge 23 ]]; then
     [[ $(sha256sum "$ir" | cut -d' ' -f1) = 9c2f0cbd253373c6e8a2dce4b9fa06e8460e406d3d5fac2e9524770fb07f8167 ]] || { echo "Invalid P48 archive" >&2; exit 1; }
 elif [[ -f "$ir" && $version = 22 ]]; then
     [[ $(sha256sum "$ir" | cut -d' ' -f1) = 07f5ff0627090054a0dfad4bb902e89bc070e09d1aab8294775f28ddc377e9d2 ]] || { echo "Invalid P47 archive" >&2; exit 1; }
@@ -20,7 +27,7 @@ for f in sysroot/usr/bin/rustc lab/IR68/libcore-m68k.rmeta lab/IR68/libcompiler_
     [[ -e "$kit/$f" ]] || { echo "Missing $kit/$f" >&2; exit 1; }
 done
 unset CITADEL_ZIP IR68_FPS_GENERIC PYTHONOPTIMIZE IR68_SRET_LIBS
-export IR68_KIT="$kit" RUSTC_BOOTSTRAP=1
+export IR68_KIT="$kit" RUSTC_BOOTSTRAP=1 PATH="$kit/tmp/ir68-as/usr/bin:$PATH"
 export IR68_M68K_INCLUDE="$kit/tmp/core/m68k" IR68_M68K_CPU="$kit/tmp/cpu.o" IR68_M68K_OPS="$kit/tmp/bench63/ops.o"
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 out=$(mktemp -d "${CITADEL_BUILD_ROOT:-/tmp}/citadel-$version.XXXXXXXX")
@@ -31,7 +38,12 @@ if [[ -f "$ir" ]]; then
 else
     git -C "$ir" archive "$expected:neogeo" | tar -xf -
 fi
-cp -R "$root/port/." port/
+if [[ $version == 26 ]]; then
+    cp -R "$root/port/"{citadel,ionrift8} port/
+else
+    cp -R "$root/port/." port/
+    cp "$root/reference/25/wallpack.rs" port/citadel/
+fi
 if [[ $version -le 24 ]]; then
     cp -R "$root/reference/24/." port/
 fi
@@ -68,6 +80,9 @@ for f in lab sysroot vasmm68k_mot tmp/core tmp/bench63 tmp/cpu.o tmp/ir68-as; do
 cp -R "$root/assets" tmp/ir68_fps/
 (cd tmp/ir68_fps && sha256sum -c "$root/validation/assets.sha256" --quiet)
 bash port/citadel/build.sh
+if [[ $version == 26 ]];then
+    cmp "$root/validation/ir68-26-detail.csv" tmp/ir68_fps/detail26.csv
+fi
 source env.sh
 export PATH="$kit/tmp/ir68-as/usr/bin:$PATH"
 d=tmp/ir68_fps

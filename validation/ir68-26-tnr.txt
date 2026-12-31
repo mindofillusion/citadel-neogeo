@@ -1,0 +1,96 @@
+5580 small + 400 close views checked. Previous atlas compared: False
+262144 groups, two centered modes and 160 scaled actor frames verified
+146807 of 199065 nonuniform groups retain both original neighbours
+test result: ok. 38 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Ran 4 tests in 0.001s
+OK
+Ran 8 tests in 2.155s
+OK
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Ran 3 tests in 0.274s
+OK
+test result: ok. 368 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 121 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Ran 6 tests in 0.000s
+OK
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Ran 24 tests in 0.372s
+OK
+OK camera 320 x 224, mouvements et plan proche
+OK transform_xyz, tables, code, repli et relocations
+Ran 8 tests in 0.001s
+OK
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Ran 4 tests in 0.058s
+OK
+Ran 5 tests in 0.013s
+OK
+Ran 8 tests in 0.001s
+OK
+Ran 4 tests in 0.000s
+OK
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Ran 10 tests in 0.470s
+OK
+Thu Dec 31 14:50:31 CET 2026
+VERIFIED
+........
+----------------------------------------------------------------------
+Ran 8 tests in 0.001s
+
+OK
+Validation directory: /tmp/ir68-c26-51491c8/citadel-26.wqZWFtIN/tmp/tnr26.eXlp5GD4
+Citadel-25-traces.zip: OK
+Citadel-25-IR68.neo: OK
+Citadel-26-IR68.neo: OK
+.........
+----------------------------------------------------------------------
+Ran 9 tests in 0.007s
+
+OK
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK
+aes 214699 matching camera steps across 21 levels
+mvs 214699 matching camera steps across 21 levels
+211607 matching visible views including level starts
+18   211652/537043   23.325417 fps   438/511967 below 20 (0.08555%)
+21   211653/536728   23.339217 fps   348/511754 below 20 (0.06800%)
+22   211743/536741   23.348576 fps   359/511728 below 20 (0.07015%)
+23   211743/536739   23.348663 fps   347/511778 below 20 (0.06780%)
+24   211586/536829   23.327439 fps   398/511864 below 20 (0.07776%)
+25   211586/536856   23.326266 fps   432/511891 below 20 (0.08439%)
+211607 views with repeats removed and 21 result screens verified
+Verified archived campaign and generic traces, no new campaign emulation.
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK
+15360 U/filter profiles and 1024 contact choices match
+15360 U/filter profiles and 1024 contact choices match
+Captured 25
+Captured 26
+260 complete back pages {0: 638, 1: 13161, 2: 2813, 4: 28}
+48 views, continuous actor and impact checked
+{'play.rgb': 'ec8896d20e6721adf7201f35089b84bc0d7885222320309817a7b9db217e512c', 'play.pcm': '3c28dfa89232154fc71c05b744822bc2a1b8a0f7f47eb836c0b743f640057f22', 'display.frames.csv': '6c9388c475f0a923689e69651041046d6de71a7c1c4dedeba9ba16383795cc13', 'run.csv': '81df39f113d01c78025ff82a3527e935e043930ab175fd4fca9381ba2c11cc56', 'compared_rgb_frames': 1300, 'compared_pixels': 93184000, 'different_pixels': 0, 'film_frames': 1718, 'rgb_changes': 357}
+6c9388c475f0a923689e69651041046d6de71a7c1c4dedeba9ba16383795cc13  tmp/ir68_fps/clip26/display.frames.csv
+ec8896d20e6721adf7201f35089b84bc0d7885222320309817a7b9db217e512c  tmp/ir68_fps/clip26/play.rgb
+3c28dfa89232154fc71c05b744822bc2a1b8a0f7f47eb836c0b743f640057f22  tmp/ir68_fps/clip26/play.pcm
+6c9388c475f0a923689e69651041046d6de71a7c1c4dedeba9ba16383795cc13  tmp/ir68_fps/clip26mvs/display.frames.csv
+ec8896d20e6721adf7201f35089b84bc0d7885222320309817a7b9db217e512c  tmp/ir68_fps/clip26mvs/play.rgb
+ad2d7c181391fedf00f85d69386668b50bfefca85ba811e762e585a4c5a3e1bd  tmp/ir68_fps/clip26mvs/play.pcm
+6c9388c475f0a923689e69651041046d6de71a7c1c4dedeba9ba16383795cc13  tmp/ir68_fps/clip25mvs/display.frames.csv
+ec8896d20e6721adf7201f35089b84bc0d7885222320309817a7b9db217e512c  tmp/ir68_fps/clip25mvs/play.rgb
+ad2d7c181391fedf00f85d69386668b50bfefca85ba811e762e585a4c5a3e1bd  tmp/ir68_fps/clip25mvs/play.pcm
+81df39f113d01c78025ff82a3527e935e043930ab175fd4fca9381ba2c11cc56  tmp/ir68_fps/clip25mvs/run.csv
+6c9388c475f0a923689e69651041046d6de71a7c1c4dedeba9ba16383795cc13  tmp/ir68_fps/clip26mvs/display.frames.csv
+ec8896d20e6721adf7201f35089b84bc0d7885222320309817a7b9db217e512c  tmp/ir68_fps/clip26mvs/play.rgb
+ad2d7c181391fedf00f85d69386668b50bfefca85ba811e762e585a4c5a3e1bd  tmp/ir68_fps/clip26mvs/play.pcm
+81df39f113d01c78025ff82a3527e935e043930ab175fd4fca9381ba2c11cc56  tmp/ir68_fps/clip26mvs/run.csv

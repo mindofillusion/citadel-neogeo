@@ -1,5 +1,5 @@
 """Cross-check against the host tool in a local Wolf3D workspace. No game data needed."""
-import importlib.util
+import importlib.util,os
 import pathlib,subprocess,sys,tempfile
 def check(src):
     spec=importlib.util.spec_from_file_location('reference',src/'kit/outils/atlas.py')
@@ -7,9 +7,11 @@ def check(src):
     spec.loader.exec_module(module)
     rows,far,near=module.profiles()
     root=pathlib.Path(__file__).resolve().parents[1]
+    fps = (pathlib.Path(os.environ['IR68_REPO'])/'neogeo/port/ir68_fps'
+           if 'IR68_REPO' in os.environ and pathlib.Path(os.environ['IR68_REPO']).is_dir() else root/'port/ir68_fps')
     with tempfile.TemporaryDirectory() as folder:
         path=pathlib.Path(folder)
-        (path/'footprint.rs').write_bytes((root/'port/ir68_fps/footprint.rs').read_bytes())
+        (path/'footprint.rs').write_bytes((fps/'footprint.rs').read_bytes())
         (path/'main.rs').write_text("""
 mod footprint;
 use footprint::{Footprint,FILTERS};
