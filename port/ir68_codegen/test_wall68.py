@@ -21,6 +21,9 @@ class WallKernel(unittest.TestCase):
         import centered68
         if hashlib.sha256(cls.src).hexdigest() in centered68.DIGESTS:
             wall=centered68
+        import adaptive68
+        if hashlib.sha256(cls.src).hexdigest() in adaptive68.DIGESTS:
+            wall=adaptive68
         with tempfile.TemporaryDirectory() as td:
             out=Path(td)/'wall.bin'
             subprocess.run([os.environ.get('IR68_VASM','./vasmm68k_mot'),'-quiet',
@@ -94,6 +97,16 @@ class WallKernel(unittest.TestCase):
         bad=self.kernel.replace(bytes.fromhex('c010'),bytes.fromhex('c011'),1)
         with self.assertRaisesRegex(Mismatch,'Hauteurs'):
             wall.audit(self.src,bad)
+
+    def test_adaptive_bank_and_sampling(self):
+        if wall.__name__!='adaptive68':
+            self.skipTest("non-adaptive layout")
+        for a,b in [('fff9','fffb'), ('0241 000f','0241 0007')]:
+            bad=self.kernel.replace(bytes.fromhex(a),bytes.fromhex(b),1)
+            self.assertNotEqual(bad,self.kernel)
+            with self.assertRaisesRegex(Mismatch,'Transferts SCB'):
+                wall.audit(self.src,bad)
+            self.check_ports_closed()
 
     def test_long_write(self):
         # L'écriture longue ne peut pas se faire passer pour deux mots du journal.

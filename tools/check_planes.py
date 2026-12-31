@@ -9,7 +9,10 @@ from runner import boot, C
 
 d = Path(sys.argv[1])
 assert sys.argv[2] in ('aes', 'mvs')
-if (d/'wall_pixels.bin').exists():
+if (d/'centers.bin').exists():
+    from check_relief25 import verify
+    verify(d)
+elif (d/'wall_pixels.bin').exists():
     from check_relief24 import verify
     verify(d)
 else:

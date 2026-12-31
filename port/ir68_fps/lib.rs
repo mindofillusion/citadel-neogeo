@@ -13,6 +13,8 @@ pub mod planes;
 pub mod world;
 #[cfg(not(target_arch="m68k"))]
 pub mod quad;
+#[cfg(not(target_arch="m68k"))]
+pub mod detail;
 pub mod opening;
 pub mod history;
 pub mod dial;

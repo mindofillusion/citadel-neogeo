@@ -80,7 +80,8 @@ def specialize(obj,name):
     src=obj.contents(ix)
     if hashlib.sha256(src).hexdigest() not in DIGESTS:
         from centered68 import specialize as centered
-        return centered(obj,name)
+        from adaptive68 import specialize as adaptive
+        return centered(obj,name) or adaptive(obj,name)
     if any(h[1] in (4,9) and h[7]==ix for h in obj.sh):return None
     asm=Path(__file__).with_suffix('.s')
     with tempfile.TemporaryDirectory() as td:

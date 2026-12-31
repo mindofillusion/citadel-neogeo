@@ -1,0 +1,3 @@
+case;start;end;fps_engine;fps_changed;changes;min_refreshes;adjacent;audio_peak
+orig;82;2937;16.16;15.942;769;2;0;12328
+optimized;81;2030;23.668;23.352;769;2;0;14136

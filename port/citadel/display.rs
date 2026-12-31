@@ -129,6 +129,7 @@ pub unsafe fn actor(slot:u16,tile:usize,pal:u16,x:i16,y:i16,zoom:u16) {
 // Une seule évaluation UV pour deux tuiles en miroir vertical.
 // L'ordre en VRAM reste plafond lointain en bas, sol lointain en haut.
 static PLAN_SLOTS: Words<128> = Words(*include_bytes!("../../tmp/ir68_fps/plan_slots.bin"));
+static CENTERS: Words<110592> = Words(*include_bytes!("../../tmp/ir68_fps/centers.bin"));
 static WALL_MAP: Words<524288> = Words(*include_bytes!("../../tmp/ir68_fps/wall_map.bin"));
 #[inline(always)]
 pub unsafe fn wall_indices(theme:u16)->*const u16 {
@@ -191,11 +192,13 @@ pub unsafe fn walls(s: &mut Race) {
     let key = ir68_fps::world::pose(s.x, s.y, s.angle, s.theme) | ((s.rear as u32) << 27);
 
     let near = ir68_fps::world::FOCAL as u32;
-    let destination = ((wall_bank(s.theme) as u32) << 16) | (first + back) as u32;
+    let flags=wall64::incidence(s.angle);
+    let centers=CENTERS.0.as_ptr().cast::<u16>();
+    let destination = (((wall_bank(s.theme)|flags) as u32) << 16) | (first + back) as u32;
     let thresholds = (near << 16) | 1050;
     ir68_fps::scene::walls(&mut s.wall_pose[page],key,&mut *history,hits,heights,
-        |dst|wall64::ir68_fps_wall64(hits,dst,&WALL_ZOOM,destination,thresholds,wall_indices(s.theme)),
-        |dst,ids|wall64::emit(hits,dst,&WALL_ZOOM,destination,thresholds,wall_indices(s.theme),ids.iter().map(|&i|i as usize)));
+        |dst|wall64::ir68_fps_wall64(hits,dst,&WALL_ZOOM,destination,thresholds,wall_indices(s.theme),centers),
+        |dst,ids|wall64::emit(hits,dst,&WALL_ZOOM,destination,thresholds,wall_indices(s.theme),centers,ids.iter().map(|&i|i as usize)));
 }
 #[inline(always)]
 fn instrument(x: u16, base: u16) {

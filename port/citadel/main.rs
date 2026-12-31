@@ -13,7 +13,7 @@ mod renderer;
 mod rules;
 #[path = "../ir68_fps/strip.rs"]
 mod strip;
-#[path = "../ir68_fps/centered.rs"]
+#[path = "../ir68_fps/adaptive.rs"]
 mod wall64;
 #[path = "../ir68_fps/packed.rs"]
 mod ground140;

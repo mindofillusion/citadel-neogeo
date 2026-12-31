@@ -1,4 +1,12 @@
-# Citadel 24 · Neo Geo AES et MVS
+# Citadel 25 · Neo Geo AES et MVS
+
+[Mesures et limites](docs/Tests-25.md) · [Profils Rust](port/ir68_fps/SCENE25.md) · [Recompiler](docs/Compilation.md) · [Commandes](Jouer.md) · [Crédits](NOTICE.md)
+
+Les murs vus de biais peuvent retrouver les deux colonnes de texture voisines. Les vues rapprochées conservent le zoom centré et les silhouettes de la 24. Le passage du niveau 17 ci-dessous est extrait des trois ROM au même pas de simulation dans Geo-Lith à 12 MHz.
+
+![De gauche à droite, Citadel 23, 24 et 25 au pas 12 302](docs/images/panneau-25.png)
+
+## Citadel 24 · Neo Geo AES et MVS
 
 [Contrôles et limites](docs/Tests-24.md) · [Bibliothèque Rust](port/ir68_fps/SCENE24.md) · [Compiler et vérifier](docs/Compilation.md) · [Commandes](Jouer.md) · [Crédits](NOTICE.md)
 

@@ -40,6 +40,8 @@ def check(root,folder,ref,uv4=False):
         reference = 'projected-ends.sha256' if projected else 'uv4-ends.sha256'
         if cart == '6df99c1cf276705ceeafd2fe4dce7251c4661c35941e561cd2989b6fa1b1af55':
             reference = 'centered-ends.sha256'
+        if cart == '7248f618de484dc7978929bb00309f379a47bfa3ab33287b2a124e6d81f9a65c':
+            reference = 'adaptive-ends.sha256'
         records=Path(__file__).with_name(reference).read_text().splitlines()
         hashes={line.split()[1]:line.split()[0] for line in records}
         assert len(hashes)==21

@@ -1,0 +1,92 @@
+5580 small + 400 close views checked. Previous atlas compared: False
+262144 groups, two centered modes and 160 scaled actor frames verified
+146807 of 199065 nonuniform groups retain both original neighbours
+test result: ok. 38 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Ran 4 tests in 0.001s
+OK
+Ran 8 tests in 2.352s
+OK
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Ran 3 tests in 0.311s
+OK
+test result: ok. 363 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 119 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Ran 6 tests in 0.001s
+OK
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Ran 24 tests in 0.100s
+OK
+OK camera 320 x 224, mouvements et plan proche
+OK transform_xyz, tables, code, repli et relocations
+Ran 8 tests in 0.002s
+OK
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Ran 4 tests in 0.074s
+OK
+Ran 5 tests in 0.022s
+OK
+Ran 8 tests in 0.001s
+OK
+Ran 4 tests in 0.000s
+OK
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Ran 10 tests in 0.521s
+OK
+VERIFIED
+Ran 8 tests in 0.001s
+OK
+289024 rays checked, 0 mismatches
+260736 rays checked, 0 mismatches
+260 rays checked, 0 mismatches
+194496 rays checked, 0 mismatches
+781 poses communes, cartes et rayons identiques
+VERIFIED
+VERIFIED
+VERIFIED
+VERIFIED
+262144 groups, two centered modes and 160 scaled actor frames verified
+146807 of 199065 nonuniform groups retain both original neighbours
+35840 UV5 descriptors checked against UV4
+aes 700 refreshes, 181 poses, 392000 VRAM words verified
+VERIFIED
+VERIFIED
+262144 groups, two centered modes and 160 scaled actor frames verified
+146807 of 199065 nonuniform groups retain both original neighbours
+35840 UV5 descriptors checked against UV4
+mvs 700 refreshes, 181 poses, 392000 VRAM words verified
+VERIFIED
+..........
+----------------------------------------------------------------------
+Ran 10 tests in 0.521s
+
+OK
+260 complete back pages {0: 638, 1: 13161, 2: 2813, 4: 28}
+48 views, continuous actor and impact checked
+ensemble MAE 13.6856 -> 6.4457, reduction 52.90%, exact RGB 40.84 -> 73.28%
+centre MAE 12.7778 -> 1.1530, reduction 90.98%, exact RGB 42.69 -> 93.77%
+proche MAE 15.6458 -> 15.6458, reduction 0.00%, exact RGB 37.46 -> 37.46%
+1718 frames, 160 synchronized refreshes at quarter speed, 1 held frame
+509 matching cameras, 7288960 unchanged RGB center samples, 18 wide strips, 4121935 modified pixels
+ensemble MAE 13.6856 -> 6.4457, reduction 52.90%, exact RGB 40.84 -> 73.28%
+centre MAE 12.7778 -> 1.1530, reduction 90.98%, exact RGB 42.69 -> 93.77%
+proche MAE 15.6458 -> 15.6458, reduction 0.00%, exact RGB 37.46 -> 37.46%
+aes 214699 matching camera steps across 21 levels
+mvs 214699 matching camera steps across 21 levels
+211607 matching visible views including level starts
+18   211652/537043   23.325417 fps   438/511967 below 20 (0.08555%)
+21   211653/536728   23.339217 fps   348/511754 below 20 (0.06800%)
+22   211743/536741   23.348576 fps   359/511728 below 20 (0.07015%)
+23   211743/536739   23.348663 fps   347/511778 below 20 (0.06780%)
+24   211586/536829   23.327439 fps   398/511864 below 20 (0.07776%)
+25   211586/536856   23.326266 fps   432/511891 below 20 (0.08439%)
+211607 views with repeats removed and 21 result screens verified
+VERIFIED
+VERIFIED
+VERIFIED
+VERIFIED
+VERIFIED
+VERIFIED

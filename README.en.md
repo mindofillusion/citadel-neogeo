@@ -1,4 +1,10 @@
-# Citadel 24 · Neo Geo AES and MVS
+# Citadel 25 · Neo Geo AES and MVS
+
+Oblique walls can now use both neighbouring texture columns. Close walls retain the centered zoom from version 24. [Measurements and limitations in French](docs/Tests-25.md) · [Rust API](port/ir68_fps/SCENE25.md) · [Build guide](docs/Compilation.md)
+
+![Citadel 23, 24 and 25 at the same camera position in level 17](docs/images/panneau-25.png)
+
+## Citadel 24 · Neo Geo AES and MVS
 
 This local build changes close wall projection, actor scaling and the allocation of sprite strips during combat. [Test results and limitations in French](docs/Tests-24.md) · [Rust API](port/ir68_fps/SCENE24.md) · [Build guide](docs/Compilation.md)
 

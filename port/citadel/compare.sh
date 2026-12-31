@@ -5,7 +5,7 @@ export PATH="$PWD/sysroot/usr/bin:$PATH" PYTHONPATH="$PWD/console:$PWD/port/ir68
 export d=tmp/ir68_fps g=port/citadel SER5DIR="$PWD"
 # Lancer après bench.sh. Utiliser une seconde racine pour le témoin.
 j=tmp/ir68_fps_ref;mkdir -p $j
-cp $d/{atlas.bin,plan_uv4.bin,plan_uv5.bin,voices.bin,plan_slots.bin,wall_map.bin,pal.bin,plan_uv4.sha,levels.bin,s1.bin,v1.bin,m1.bin,libir68_3d.rlib,libir68_3dpc.rlib,libpad68.rlib,as68} $j/
+cp $d/{centers.bin,atlas.bin,plan_uv4.bin,plan_uv5.bin,voices.bin,plan_slots.bin,wall_map.bin,pal.bin,plan_uv4.sha,levels.bin,s1.bin,v1.bin,m1.bin,libir68_3d.rlib,libir68_3dpc.rlib,libpad68.rlib,as68} $j/
 sed 's|tmp/ir68_fps|tmp/ir68_fps_ref|g' $g/build.sh >$j/build.sh
 IR68_FPS_GENERIC=1 bash $j/build.sh quick >$j/build.log 2>&1 || { tail $j/build.log;exit 1; }
 cp $j/demo.neo $d/ref.neo

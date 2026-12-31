@@ -4,8 +4,8 @@ set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 kit=$(realpath "${IR68_KIT:?Set IR68_KIT to the installed Linux toolchain}")
 ir=$(realpath "${IR68_REPO:?Set IR68_REPO to the IR68 source checkout}")
-version=${1:-24}
-case "$version" in 18|19|20|21|22|23|24) ;; *) echo "Use 18, 19, 20, 21, 22, 23 or 24" >&2; exit 2 ;; esac
+version=${1:-25}
+case "$version" in 18|19|20|21|22|23|24|25) ;; *) echo "Use 18, 19, 20, 21, 22, 23, 24 or 25" >&2; exit 2 ;; esac
 expected=73d962b97e67491394afe46ae8df6d2de7923fad
 if [[ $version = 22 ]]; then expected=50455cbe94fa46542c88838ec4ae47b7ed9fb3fc; fi
 if [[ $version -ge 23 ]]; then expected=3e0e78d5a3563fae05b59db1b59747dff1e58b01; fi
@@ -32,6 +32,9 @@ else
     git -C "$ir" archive "$expected:neogeo" | tar -xf -
 fi
 cp -R "$root/port/." port/
+if [[ $version -le 24 ]]; then
+    cp -R "$root/reference/24/." port/
+fi
 if [[ $version -le 23 ]]; then
     cp -R "$root/reference/23/citadel/." port/citadel/
     cp -R "$root/reference/23/ir68_fps/." port/ir68_fps/

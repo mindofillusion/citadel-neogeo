@@ -1,12 +1,11 @@
 //! Import de la disposition des huit thèmes. Le dictionnaire appartient à IR68.
-#[path = "../ir68_fps/relief.rs"]
-mod relief;
+use ir68_fps::detail;
 fn main() {
     let raw = std::fs::read("wall_pixels.bin").unwrap();
-    let (pages, words) =
-        relief::pack(&raw, [55296,55296,8192], |i| {
-            (0x93 >> (i >> 15)) & 1
-        });
+    let (pages, words, centers) =
+        detail::pack_checked(&raw, 55296, |i| (0x93 >> (i >> 15)) & 1, 70);
+    std::fs::write("wall2.bin", []).unwrap();
+    std::fs::write("centers.bin", centers).unwrap();
     for (b, page) in pages.iter().enumerate() {
         std::fs::write(format!("wall{b}.bin"), page).unwrap();
     }

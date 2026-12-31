@@ -1,4 +1,32 @@
-# Citadel 24 · Compilation et tests
+# Citadel 25 · Compilation et tests
+
+[Résultats](Tests-25.md) · [API Rust et format de l’atlas](../port/ir68_fps/SCENE25.md)
+
+Le dépôt fournit la surcouche complète pour le sous-arbre `neogeo` archivé à la révision 3e0e78d de P48. Le correctif séparé s’applique à la racine du dépôt IR68 de cette révision. Pour la compilation du jeu, partir de l’archive intacte. Utiliser un répertoire temporaire Linux avec au moins 20 Gio libres pour les contrôles complets, le kit de compilation, Geo-Lith et les BIOS personnels de l’atelier. Chaque compilation affiche sa racine temporaire. Adapter les trois chemins de sortie avant de lancer les tests.
+
+```bash
+export IR68_KIT=/srv/ir68/atelier
+export IR68_REPO=/chemin/ir68-3e0e78d.tar
+bash tools/build.sh 23
+bash tools/build.sh 24
+bash tools/build.sh 25
+build=/chemin/citadel-25.XXXXXXXX
+rom23=/chemin/citadel-23.XXXXXXXX/Citadel-23-IR68.neo
+rom24=/chemin/citadel-24.XXXXXXXX/Citadel-24-IR68.neo
+bash tools/regression.sh "$build" /chemin/Citadel-Replay.zip full
+bash tools/generic_ends.sh "$build" > generique.sha256
+python3 -B tools/check_generic25.py "$build/tmp/ir68_fps" generique.csv
+mkdir -p captures
+tools=$(realpath tools)
+out=$(realpath captures)
+(cd "$build" && bash "$tools/capture25.sh" "$rom23" "$rom24" "$out")
+```
+
+La commande de capture contrôle les trois empreintes, rejoue les commandes sur le même BIOS et compare la VRAM, les poses de l’adversaire et les couleurs avant montage. Elle exige FFmpeg avec libx264, AAC et drawtext, DejaVu Sans et un dossier neuf. Le fichier CSV associe chaque image aux trois rafraîchissements et pas de simulation.
+
+Pour vérifier les traces décompressées sans nouvelle émulation, exécuter `python3 -B tools/qualify25.py /chemin/traces` et `python3 -B tools/check_generic25.py /chemin/traces generique.csv`. Le test facultatif `python3 -B tools/check_profiles25.py /chemin/Wolf3D/jeu` utilise le générateur local de profils et rustc hôte. Il ne demande ni image du jeu ni ROM.
+
+## Citadel 24 · Compilation et tests
 
 [Passage du niveau 17](Tests-24.md) · [API du moteur](../port/ir68_fps/SCENE24.md)
 
