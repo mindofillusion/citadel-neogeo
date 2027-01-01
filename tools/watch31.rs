@@ -9,6 +9,15 @@ static CENTERS: &[u8;110592] = include_bytes!(env!("WALL_CENTERS"));
 
 fn word(b: &[u8],i:usize)->usize { u16::from_be_bytes([b[i],b[i+1]]) as usize }
 
+// Independent of the folded ROM table. Re-evaluate the distance
+// threshold using the same unfolded ray as the scalar grid audit.
+fn use_edges(ray: &Ray, angle: usize, edge: usize, depth: usize) -> bool {
+    let frontal = ((angle+32)&64 != 0) == (edge&1 == 0);
+    if !cfg!(footprint) { return !frontal; }
+    let normal = if edge&1==0 { ray.dy } else { ray.dx };
+    (!cfg!(gate) || !frontal) && depth*256 > 208*normal.unsigned_abs() as usize
+}
+
 fn audit(a: &[u8;65536], v: &[u16;34816]) -> [u32;6] {
     let get=|i|word(a,i);
     let angle=get(0x308);
@@ -58,7 +67,7 @@ fn audit(a: &[u8;65536], v: &[u16;34816]) -> [u32;6] {
             let key=word(WALLS,wall+2*ix);
             let mut attributes=attr|(bank<<4)|flip;
             let number=if step==1 { key }
-            else if ((angle+32)&64!=0)!=(edge%2==0) && (256..1280).contains(&key) {
+            else if use_edges(&rays[angle*64+col],angle,edge,z) && (256..1280).contains(&key) {
                 let (base,flags)=if step==2 {(61440,112)} else {(22528,80)};
                 attributes=attr|flags|(face&1);
                 category=if step==2 {3} else {5};

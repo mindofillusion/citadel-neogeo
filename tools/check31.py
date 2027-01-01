@@ -1,10 +1,23 @@
 """Audit du passage niveau 17 sur sorties VRAM du 68000, indépendant de l'encodeur."""
-import ast,sys,csv
+import ast,sys,csv,math
 from pathlib import Path
 import numpy as np
 
 
-def wall(v,mmap,centers,t,z,u,e,f,j,h,angle):
+def edge_sample(angle, column, edge, depth, profile):
+    oblique = ((angle+32)&64!=0)!=(edge%2==0)
+    if profile=='angle':
+        return oblique
+    # Compute the normal component from the native five-pixel strip centre.
+    t=math.tau*angle/256
+    k=(5*column-157.5)/208
+    dx=math.cos(t)+math.sin(t)*k
+    dy=math.sin(t)-math.cos(t)*k
+    normal=int(256*abs(dx if edge&1 else dy)+0.5)
+    return (oblique or profile=='direct') and 256*depth>208*normal
+
+
+def wall(v,mmap,centers,t,z,u,e,f,j,h,angle,column,profile):
     if z>=4096:
         assert not h
         return 0
@@ -31,14 +44,14 @@ def wall(v,mmap,centers,t,z,u,e,f,j,h,angle):
         packed=centers[expected]
         expected=((packed[:,None]>>np.arange(16-16//step,-1,-16//step)) & ((1<<(16//step))-1)).reshape(-1)
     if step==2:
-        sel=(keys>=256)&(keys<1280)&(((angle+32)&64!=0)!=(e%2==0))
+        sel=(keys>=256)&(keys<1280)&edge_sample(angle,column,e,z,profile)
         expected[sel]=61440+(((0x93>>t)&1)*2048)+2*(keys[sel]-256)+(np.arange(32)[sel]%2)
         attrs=np.full(32,attr)
         attrs[sel]=(attr&0xff00)|112|(f&1)
         attr=attrs
         if sel.any():step=3
     if step==4:
-        sel=(keys>=256)&(keys<1280)&(((angle+32)&64!=0)!=(e%2==0))
+        sel=(keys>=256)&(keys<1280)&edge_sample(angle,column,e,z,profile)
         expected[sel]=22528+(((0x93>>t)&1)*4096)+4*(keys[sel]-256)+(np.arange(32)[sel]%4)
         attrs=np.full(32,attr)
         attrs[sel]=(attr&0xff00)|80|(f&1)
@@ -50,7 +63,9 @@ def wall(v,mmap,centers,t,z,u,e,f,j,h,angle):
     return step
 
 
-def verify(root,run,output):
+def verify(root,run,output,profile='angle'):
+    if profile not in ('direct','gated','angle'):
+        raise ValueError(profile)
     ranges=ast.literal_eval((run/'clips.txt').read_text())
     begin,end=ranges[0]
     length=sum(b-a for a,b in ranges)
@@ -75,9 +90,15 @@ def verify(root,run,output):
         page=96-int(a[0xb600//2])
         v=block[65536:].view('<u2')
         for i,hit in enumerate(a[0xb000//2:0xb200//2].reshape(64,4)):
-            k=wall(v,mmap,centers,int(a[395]),*map(int,hit),first+page+i,int(a[0xb602//2+first+i]),int(a[388]))
+            k=wall(v,mmap,centers,int(a[395]),*map(int,hit),first+page+i,int(a[0xb602//2+first+i]),int(a[388]),i,profile)
             counts[k]+=1
-    assert min(counts[k] for k in (1,3,4,5))>0
+    # All 456 extreme columns of this N17 excerpt map to the centre
+    # under the depth test. Pin all six categories, including zero.
+    if profile=='angle':
+        assert min(counts[k] for k in (1,3,4,5))>0
+    else:
+        expected=(7894,1508) if profile=='gated' else (7527,1875)
+        assert tuple(counts[i] for i in range(6))==(723,32811,*expected,456,0), counts
     print(len(ram),'refreshes, peak',peak,'active sprites, foreground used',extra_count)
     print(len(seen),'complete back pages',counts)
     rows=[]
@@ -159,4 +180,5 @@ def verify(root,run,output):
 
 
 if __name__=='__main__':
-    verify(*map(Path,sys.argv[1:]))
+    if len(sys.argv) not in (4,5):raise SystemExit('root run output [angle|gated|direct]')
+    verify(*map(Path,sys.argv[1:4]),*sys.argv[4:])

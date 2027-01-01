@@ -31,6 +31,8 @@ fn main(){
  let rays:Vec<_>=(0..256).map(|d|(0..320).map(|i|ray(d,i,320,208.)).collect::<Vec<_>>()).collect();
  for theme in &themes[1..] { assert!(*theme<8); }
  let coverage=coverage31::bake();
+ #[cfg(ir68_coverage)]
+ let limits=ir68_fps::coverage::bake(208);
  let mut probes=[[[0u64;6];4];22];
  let mut sum=[[[0u64;5];2];4];let mut records=0;
  assert_eq!(std::fs::metadata(run.join("verify.bin")).unwrap().len()%33288,0);
@@ -47,6 +49,8 @@ fn main(){
   let t=themes[p[0]];assert!(t<8);let b=(0x93usize>>t)&1;
   let map:&Map=unsafe{&*grid.as_ptr().add(520).cast::<Map>()};
   let view=coverage31::View::new(&coverage,o as u8);
+  #[cfg(ir68_coverage)]
+  let projected=ir68_fps::coverage::View::new(&limits,o as u8,if (o+32)&64!=0 {2} else {4});
   for i in 0..64 {
     let at=8+8*i;
     let (z,u,e,f)=(w(at),w(at+2),w(at+4),w(at+6));
@@ -64,6 +68,10 @@ fn main(){
     let normal=if e&1!=0 {r0.dx} else {r0.dy}.unsigned_abs() as usize;
     let narrow=z<=usize::from(view.threshold(i,e));
     if kind>0 {assert_eq!(narrow,z*256<=208*normal);}
+    #[cfg(ir68_coverage)]
+    if kind>0 {
+        assert_eq!(projected.center(i,e as u16,z as u16),front||narrow);
+    }
     let count=&mut sum[kind][front as usize];
     let border=[0,16,24,24][kind];
     let test=|j|cast(map,x as u16,y as u16,&rays[o][j]);

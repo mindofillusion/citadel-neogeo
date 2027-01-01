@@ -46,8 +46,11 @@ def check(root,folder,ref,uv4=False):
         if cart in ('7dc39d810a2604d63cbd2aa21b3b8c8a23c5e5fc6b0e918dae45d9a1c1d40e04',
                     '9da68b2f41c5586444c46ce231867f94afc1b7ab1949662d32ff3d08b0d346c8'):
             reference = 'paired30-ends.sha256'
-        if cart == '06ffeca101cc7f01b912cf9dc1efdb066c10f656c50bcdb3aea400d029c95255':
+        if cart in ('1e6880066f5b2ec4c65c9a6406baa6fe5b1725be49a0d3a78eafa9adb9e58af3',
+                    '06ffeca101cc7f01b912cf9dc1efdb066c10f656c50bcdb3aea400d029c95255'):
             reference = 'paired31-ends.sha256'
+        if cart == 'bc83e76a05bb00d522f7424d49bc1f456cc92ad41355ba356df78be92b87e1d6':
+            reference = 'paired32-ends.sha256'
         records=Path(__file__).with_name(reference).read_text().splitlines()
         hashes={line.split()[1]:line.split()[0] for line in records}
         assert len(hashes)==21

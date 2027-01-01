@@ -1,0 +1,139 @@
+{
+  "levels": {
+    "9": {
+      "paired": 409,
+      "changed": 31,
+      "max_pixels": 838,
+      "peak_tick": 1091
+    },
+    "17": {
+      "paired": 1354,
+      "changed": 154,
+      "max_pixels": 1348,
+      "peak_tick": 11951
+    },
+    "18": {
+      "paired": 637,
+      "changed": 91,
+      "max_pixels": 7075,
+      "peak_tick": 5085
+    }
+  },
+  "level18_refreshes_4985_to_5085": [
+    250,
+    250
+  ],
+  "frames": 4060,
+  "duration": 68.598,
+  "scenes": [
+    {
+      "level": 18,
+      "title": "Virage contre la paroi",
+      "info": "Temps réel   /   mur violet à gauche",
+      "first": 0,
+      "last": 649,
+      "seconds": 0.0,
+      "crop": null,
+      "realtime": true
+    },
+    {
+      "level": 18,
+      "title": "Passage au ras du mur",
+      "info": "Ralenti   /   10 rafraîchissements par pas",
+      "first": 650,
+      "last": 969,
+      "seconds": 10.982,
+      "crop": null,
+      "realtime": false
+    },
+    {
+      "level": 18,
+      "title": "Stries sur la paroi",
+      "info": "Pas 5 085   /   agrandissement ×2",
+      "first": 970,
+      "last": 1147,
+      "seconds": 16.389,
+      "crop": [
+        0,
+        40
+      ],
+      "realtime": false
+    },
+    {
+      "level": 18,
+      "title": "Vue complète",
+      "info": "Pas 5 085   /   même angle de vue",
+      "first": 1148,
+      "last": 1325,
+      "seconds": 19.397,
+      "crop": null,
+      "realtime": false
+    },
+    {
+      "level": 9,
+      "title": "Entrée dans la salle",
+      "info": "Temps réel   /   bord droit",
+      "first": 1326,
+      "last": 1735,
+      "seconds": 22.404,
+      "crop": null,
+      "realtime": true
+    },
+    {
+      "level": 9,
+      "title": "Relief métallique",
+      "info": "Pas 1 091   /   agrandissement ×2",
+      "first": 1736,
+      "last": 1913,
+      "seconds": 29.331,
+      "crop": [
+        160,
+        42
+      ],
+      "realtime": false
+    },
+    {
+      "level": 17,
+      "title": "Garde et conduite",
+      "info": "Temps réel   /   mêmes commandes",
+      "first": 1914,
+      "last": 3183,
+      "seconds": 32.339,
+      "crop": null,
+      "realtime": true
+    },
+    {
+      "level": 17,
+      "title": "Contrôle du premier plan",
+      "info": "Pas 12 265   /   images natives identiques",
+      "first": 3184,
+      "last": 3361,
+      "seconds": 53.797,
+      "crop": null,
+      "realtime": false
+    },
+    {
+      "level": 17,
+      "title": "Mur au contact",
+      "info": "Temps réel   /   mêmes commandes",
+      "first": 3362,
+      "last": 3881,
+      "seconds": 56.804,
+      "crop": null,
+      "realtime": true
+    },
+    {
+      "level": 17,
+      "title": "Détail de la paroi",
+      "info": "Pas 22 262   /   agrandissement ×2",
+      "first": 3882,
+      "last": 4059,
+      "seconds": 65.59,
+      "crop": [
+        160,
+        44
+      ],
+      "realtime": false
+    }
+  ]
+}

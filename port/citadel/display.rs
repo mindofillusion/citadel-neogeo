@@ -203,13 +203,15 @@ pub unsafe fn walls(s: &mut Race) {
     let key = ir68_fps::world::pose(s.x, s.y, s.angle, s.theme) | ((s.rear as u32) << 27);
 
     let near = ir68_fps::world::FOCAL as u32;
-    let flags=wall64::incidence(s.angle)|wall64::CONTACT|wall64::EXTREME;
+    let facing=wall64::incidence(s.angle);
+    let flags=facing|wall64::CONTACT|wall64::EXTREME;
+    let view=ir68_fps::coverage::View::new(&WALL_LIMITS,s.angle as u8,facing);
     let centers=CENTERS.0.as_ptr().cast::<u16>();
     let destination = (((wall_bank(s.theme)|flags) as u32) << 16) | (first + back) as u32;
     let thresholds = (near << 16) | 1050;
     ir68_fps::scene::walls(&mut s.wall_pose[page],key,&mut *history,hits,heights,
-        |dst|wall64::ir68_fps_wall64(hits,dst,&WALL_ZOOM,destination,thresholds,wall_indices(s.theme),centers),
-        |dst,ids|wall64::emit(hits,dst,&WALL_ZOOM,destination,thresholds,wall_indices(s.theme),centers,ids.iter().map(|&i|i as usize)));
+        |dst|wall64::ir68_fps_wall64(hits,dst,&WALL_ZOOM,destination,thresholds,wall_indices(s.theme),centers,view.row,view.control),
+        |dst,ids|wall64::emit(hits,dst,&WALL_ZOOM,destination,thresholds,wall_indices(s.theme),centers,view.row,view.control,ids.iter().map(|&i|i as usize)));
 }
 #[inline(always)]
 fn instrument(x: u16, base: u16) {

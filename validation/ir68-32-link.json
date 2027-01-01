@@ -1,0 +1,73 @@
+{
+  "_ZN7ir68_3d16projection_batch3run17hfb799ef73f679de6E": {
+    "address": 4394,
+    "table": 58502
+  },
+  "ir68_fps_ground140": {
+    "address": 50344,
+    "bytes": 286,
+    "by_set": [
+      [
+        4720384,
+        1927168
+      ],
+      [
+        4720384,
+        1927168
+      ]
+    ],
+    "cases": 256,
+    "cycles_rust": 9440768,
+    "cycles_selected": 3854336,
+    "port_words": 76800
+  },
+  "ir68_fps_strip32": {
+    "address": 48390,
+    "bytes": 748,
+    "cycles_rust": 27640484,
+    "cycles_selected": 6946232,
+    "extra_face_rays": 8192,
+    "grid_cycles": {
+      "base": 8110332,
+      "bounded": 7025802,
+      "coherent": 6946232,
+      "entry": 7266762,
+      "faces": 7691490,
+      "indexed": 7550770,
+      "limit": 7214814,
+      "mask": 8056694,
+      "quadrants": 8118886,
+      "quadrants-mask": 8065248
+    },
+    "grid_variant": "coherent",
+    "quadrant_rays": 2048,
+    "rays": 4864
+  },
+  "ir68_fps_wall64": {
+    "address": 49138,
+    "bytes": 1206,
+    "angle_zoom": true,
+    "cases": 96,
+    "contact_tiles": 126,
+    "coverage": true,
+    "cycles_rust": 15294756,
+    "cycles_selected": 5870338,
+    "extreme_tiles": 152,
+    "paired_groups": 1024,
+    "port_words": 216869
+  },
+  "ir68_fps_nearest": {
+    "address": 24692,
+    "bytes": 192,
+    "cases": 216,
+    "cycles_rust": 19473858,
+    "cycles_selected": 4585624
+  },
+  "ir68_fps_collect128": {
+    "address": 24884,
+    "bytes": 128,
+    "cases": 120,
+    "cycles_rust": 2386476,
+    "cycles_selected": 1000880
+  }
+}

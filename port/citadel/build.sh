@@ -23,7 +23,7 @@ if [[ "${1:-}" != quick ]];then
  done
 fi
 rustc --edition 2021 --crate-name ir68_fps --crate-type rlib -O --extern ir68_3d=$d/libir68_3dpc.rlib port/ir68_fps/lib.rs -o $d/libfpspc.rlib
-rustc --cfg ir68_paired --cfg ir68_angle_zoom "${common[@]:2}" --emit=link --crate-name ir68_fps --extern ir68_3d=$d/libir68_3d.rlib -o $d/libfps.rlib port/ir68_fps/lib.rs
+rustc --cfg ir68_paired --cfg ir68_angle_zoom --cfg ir68_coverage "${common[@]:2}" --emit=link --crate-name ir68_fps --extern ir68_3d=$d/libir68_3d.rlib -o $d/libfps.rlib port/ir68_fps/lib.rs
 if [[ "${1:-}" != quick ]];then
  rustc --edition 2021 -O -L $d --extern ir68_fps=$d/libfpspc.rlib --extern ir68_portal=$d/libir68_portalpc.rlib --extern ir68_3d=$d/libir68_3dpc.rlib --extern audio68=$d/libaudio68pc.rlib $g/bake.rs -o $d/bake
  rustc --edition 2021 -O -L $d --extern ir68_fps=$d/libfpspc.rlib --extern ir68_3d=$d/libir68_3dpc.rlib $g/wallpack.rs -o $d/wallpack
@@ -33,7 +33,7 @@ else
  (cd $d;sha256sum -c plan_uv4.sha) || { echo "Reconstruction UV4 complète nécessaire" >&2;exit 1; }
 fi
 if [[ "${1:-}" == assets ]];then exit;fi
-python3 port/ir68_codegen/compiler.py --word-guards --branches relax --sret-local --require-sret --sret-rlib "$d/libir68_3d.rlib" --sret-rlib "$d/libfps.rlib" --sret-rlib "$d/libpad68.rlib" --out $d/ir68demo.o -- rustc --cfg ir68_paired --cfg ir68_angle_zoom "${common[@]:2}" --extern ir68_3d=$d/libir68_3d.rlib -L dependency=$d --extern pad68=$d/libpad68.rlib --extern ir68_fps=$d/libfps.rlib --crate-name ir68demo $g/main.rs
+python3 port/ir68_codegen/compiler.py --word-guards --branches relax --sret-local --require-sret --sret-rlib "$d/libir68_3d.rlib" --sret-rlib "$d/libfps.rlib" --sret-rlib "$d/libpad68.rlib" --out $d/ir68demo.o -- rustc --cfg ir68_paired --cfg ir68_angle_zoom --cfg ir68_coverage "${common[@]:2}" --extern ir68_3d=$d/libir68_3d.rlib -L dependency=$d --extern pad68=$d/libpad68.rlib --extern ir68_fps=$d/libfps.rlib --crate-name ir68demo $g/main.rs
 mv $d/ir68demo.s $d/llvm.s
 mv $d/assembled.s $d/ir68demo.s
 nm -u $d/ir68demo.o
@@ -59,6 +59,7 @@ for name in ("ir68_fps_ground140","ir68_fps_strip32","ir68_fps_wall64","ir68_fps
         continue
     if name=="ir68_fps_wall64" and report.get(name,{}).get("checks",{}).get("paired_groups")!=1024:raise ValueError("Zoom mural 4x incomplet")
     if name=="ir68_fps_wall64" and not report[name]["checks"].get("angle_zoom"):raise ValueError("Incidence non validée")
+    if name=="ir68_fps_wall64" and not report[name]["checks"].get("coverage"):raise ValueError("Empreinte horizontale non validée")
     if name not in report:raise ValueError(f"Noyau FPS non validé {name}")
     from object51 import Object
     obj=Object((d/"ir68demo.o").read_bytes())

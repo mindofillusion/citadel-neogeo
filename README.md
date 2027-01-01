@@ -1,3 +1,17 @@
+# Citadel 32 · Neo Geo AES / MVS
+
+**[Télécharger la ROM](https://github.com/mindofillusion/citadel-neogeo/releases/download/C32-747afa7/Citadel-32-IR68.neo)** · [Vidéo 31 et 32](https://github.com/mindofillusion/citadel-neogeo/releases/download/C32-747afa7/Citadel-31-32.mp4) · [Commandes](Jouer.md) · [English](README.en.md)
+
+Conversion indépendante en Rust avec IR68 de *Cytadela / Citadel*, développé par Virtual Design sur Commodore Amiga en 1995 et édité par Arrakis Software et Black Legend. [Générique et licence](NOTICE.md).
+
+Les parois obliques vues de près présentent moins de stries verticales. Regarde le mur violet à 16 secondes dans la vidéo. Sur 25 728 vues, IR68 économise en moyenne 3,22 % des cycles de la passe complète des murs. Les 21 niveaux sous Geo-Lith AES et MVS à 12 MHz restent à 23,33 i/s en moyenne. Les deux versions comptent 113 fenêtres en mouvement sous 20 i/s, avec un minimum de 18,74 i/s. Le matériel réel reste à tester.
+
+![Citadel 31 / Citadel 32](docs/images/citadel32.png)
+
+[TNR](docs/Tests-32.md) · [API Rust](docs/IR68-32.md) · [Compilation](docs/Compilation.md)
+
+---
+
 # Citadel 31 · Neo Geo AES / MVS
 
 **[Télécharger la ROM](https://github.com/mindofillusion/citadel-neogeo/releases/download/C31-4a9aa45/Citadel-31-IR68.neo)** · [Vidéo 30 et 31](https://github.com/mindofillusion/citadel-neogeo/releases/download/C31-4a9aa45/Citadel-30-31.mp4) · [Commandes](Jouer.md) · [English](README.en.md)

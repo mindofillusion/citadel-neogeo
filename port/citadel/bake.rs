@@ -699,6 +699,8 @@ fn main() {
     }
     fs::write("plan_uv5.bin",uv4).unwrap();
     fs::write("rays.bin", rays).unwrap();
+    let limits = ir68_fps::coverage::bake(ir68_fps::world::FOCAL as u8);
+    tables += &format!("static WALL_LIMITS:ir68_fps::coverage::Table={limits:?};\n");
     fs::write("tables.rs", tables).unwrap();
     let peak = ir68_portal::peak(224, &[(0, 224, 20), (0, 224, 64), (0, 224, 11)]);
     assert!(peak <= 96);

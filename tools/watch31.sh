@@ -4,6 +4,13 @@ set -euo pipefail
 tool=$(cd "$(dirname "$0")" && pwd)
 root=$(realpath "${1:?staged build}")
 out=$(realpath -m "${2:?new monitor directory}")
+profile=()
+case ${3:-angle} in
+  angle) ;;
+  gated) profile=(--cfg footprint --cfg gate) ;;
+  direct) profile=(--cfg footprint) ;;
+  *) echo "Choose angle, gated or direct" >&2;exit 2 ;;
+esac
 mkdir "$out"
 cd "$root"
 source env.sh
@@ -18,7 +25,7 @@ cp "$src"/build/{bridge.c,bus.c,cpu.c,raster.c} build/
 flags=(-O --edition 2021 -L "$d" --extern ir68_fps="$d/libfpspc.rlib" --extern ir68_3d="$d/libir68_3dpc.rlib")
 rustc "${flags[@]}" --test grid_audit.rs -o grid-test
 ./grid-test
-rustc "${flags[@]}" --crate-type staticlib -C relocation-model=pic watch31.rs -o libwatch31.a
+rustc "${flags[@]}" "${profile[@]}" --crate-type staticlib -C relocation-model=pic watch31.rs -o libwatch31.a
 python3 - <<'PY'
 from pathlib import Path
 p=Path('build/bus.c')

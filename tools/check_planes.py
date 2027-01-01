@@ -9,7 +9,7 @@ from runner import boot, C
 
 d = Path(sys.argv[1])
 assert sys.argv[2] in ('aes', 'mvs')
-if (d.parents[1]/'Citadel-31-IR68.neo').is_file():
+if any((d.parents[1]/f'Citadel-{v}-IR68.neo').is_file() for v in (31,32)):
     from check_relief31 import verify
     verify(d)
 elif (d/'centers.bin').exists():

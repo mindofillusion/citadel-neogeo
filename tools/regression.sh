@@ -21,8 +21,14 @@ export PATH="$kit/tmp/ir68-as/usr/bin:$PATH" PYTHONPATH="$kit/lab/work/nas25:$ki
 source env.sh
 d=tmp/ir68_fps
 g=port/citadel
-if [[ -f "$build/Citadel-31-IR68.neo" ]]; then
-    cmp "$build/Citadel-31-IR68.neo" "$d/demo.neo"
+if [[ -f "$build/Citadel-32-IR68.neo" || -f "$build/Citadel-31-IR68.neo" ]]; then
+    if [[ -f "$build/Citadel-32-IR68.neo" ]]; then
+        cmp "$build/Citadel-32-IR68.neo" "$d/demo.neo"
+        rustc --test --edition 2021 -O -L "$d" --extern ir68_fps="$d/libfpspc.rlib" --cfg ir68_paired --cfg ir68_angle_zoom --cfg ir68_coverage --cfg ir68_record_ports port/ir68_fps/tests/coverage32.rs -o "$d/coverage32"
+        "$d/coverage32"
+    else
+        cmp "$build/Citadel-31-IR68.neo" "$d/demo.neo"
+    fi
     python3 "$root/tools/check_billboards31.py" "$d"
     python3 "$root/tools/check_relief31.py" "$d"
     cmp "$root/validation/ir68-27-detail.csv" "$d/detail27.csv"
@@ -117,7 +123,12 @@ done
 for file in display.csv display.frames.csv windows.csv; do
     cmp "$d/fullaes/$file" "$d/fullmvs/$file"
 done
-if [[ -f "$build/Citadel-31-IR68.neo" ]]; then
+if [[ -f "$build/Citadel-32-IR68.neo" ]]; then
+    python3 "$root/tools/test_qualify.py"
+    python3 "$root/tools/test_qualify23.py"
+    python3 "$root/tools/test_motion31.py"
+    python3 "$root/tools/qualify32.py" "$d"
+elif [[ -f "$build/Citadel-31-IR68.neo" ]]; then
     python3 "$root/tools/test_qualify.py"
     python3 "$root/tools/test_qualify23.py"
     python3 "$root/tools/test_motion31.py"
